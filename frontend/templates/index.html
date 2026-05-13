@@ -3,329 +3,838 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Visualizador Académico - Estructuras de Datos</title>
+    <title>Visualizador de Estructuras de Datos | Programación III</title>
     <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+    
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
-            min-height: 100vh;
-            padding: 20px;
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #10b981;
+            --accent: #f59e0b;
+            --danger: #ef4444;
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --glass-bg: rgba(255, 255, 255, 0.98);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
         }
-        .container { max-width: 1400px; margin: 0 auto; }
-        h1 { text-align: center; color: white; margin-bottom: 10px; font-size: 2.2em; }
-        .subtitulo { text-align: center; color: #e0e7ff; margin-bottom: 25px; font-size: 1em; }
-        .main-grid { display: grid; grid-template-columns: 320px 1fr; gap: 20px; }
-        .panel { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 8px 25px rgba(0,0,0,0.25); }
-        .panel h2 { color: #1e40af; margin-bottom: 12px; font-size: 1.2em; border-bottom: 2px solid #1e40af; padding-bottom: 8px; }
-        .estructura-selector { width: 100%; padding: 10px; margin-bottom: 12px; border: 2px solid #cbd5e1; border-radius: 6px; font-size: 0.95em; }
-        .contexto-box { background: #f1f5f9; padding: 10px; border-radius: 6px; margin-bottom: 15px; font-size: 0.85em; color: #475569; }
-        .input-group { margin-bottom: 12px; }
-        .input-group label { display: block; margin-bottom: 4px; color: #334155; font-weight: 600; font-size: 0.9em; }
-        .input-group input { width: 100%; padding: 8px; border: 2px solid #cbd5e1; border-radius: 5px; font-size: 0.95em; }
-        .btn { width: 100%; padding: 10px; margin: 4px 0; border: none; border-radius: 6px; font-size: 0.95em; font-weight: 600; cursor: pointer; transition: all 0.2s; }
-        .btn-primary { background: #1e40af; color: white; }
-        .btn-primary:hover { background: #1e3a8a; }
-        .btn-secondary { background: #059669; color: white; }
-        .btn-secondary:hover { background: #047857; }
-        .btn-danger { background: #dc2626; color: white; }
-        .btn-danger:hover { background: #b91c1c; }
-        #visualization { width: 100%; height: 520px; border: 2px solid #e2e8f0; border-radius: 8px; margin-bottom: 15px; }
-        .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-top: 12px; }
-        .metric-card { background: #f8fafc; padding: 10px; border-radius: 6px; text-align: center; border: 1px solid #e2e8f0; }
-        .metric-card .label { font-size: 0.75em; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }
-        .metric-card .value { font-size: 1.3em; font-weight: bold; color: #1e40af; }
-        .result-box { background: #f1f5f9; padding: 12px; border-radius: 6px; margin-top: 12px; min-height: 70px; max-height: 150px; overflow-y: auto; }
-        .result-box h3 { color: #334155; margin-bottom: 6px; font-size: 0.95em; }
-        .result-box pre { white-space: pre-wrap; word-wrap: break-word; font-family: 'Courier New', monospace; color: #1e293b; font-size: 0.85em; }
-        .guia-uso { background: #eff6ff; padding: 10px; border-radius: 6px; margin-top: 15px; font-size: 0.8em; color: #1e40af; border-left: 3px solid #3b82f6; }
+
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; 
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden; /* Evita scroll global */
+        }
+
+        body {
+            background: var(--bg-gradient);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header Mejorado */
+        .main-header {
+            text-align: center;
+            margin-bottom: 20px;
+            color: white;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            flex-shrink: 0;
+        }
+
+        .main-header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .main-header p {
+            font-size: 1rem;
+            opacity: 0.95;
+            font-weight: 400;
+        }
+
+        /* Layout Principal - SIN SCROLL */
+        .app-container {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 20px;
+            max-width: 1600px;
+            margin: 0 auto;
+            width: 100%;
+            flex: 1;
+            min-height: 0; /* Importante para flex */
+        }
+
+        /* Paneles con scroll interno controlado */
+        .panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            box-shadow: var(--shadow-lg);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(255,255,255,0.3);
+            overflow: hidden; /* Sin scroll en panel */
+            height: calc(100vh - 140px);
+        }
+
+        .panel-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        /* Contenido scrolleable solo si es necesario */
+        .panel-content {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding-right: 5px;
+        }
+
+        /* Scrollbar personalizado */
+        .panel-content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .panel-content::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+
+        .panel-content::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 3px;
+        }
+
+        .panel-content::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        /* Selector de Estructura - SIN PARPADEO */
+        .control-section {
+            margin-bottom: 15px;
+            flex-shrink: 0;
+        }
+
+        .control-label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #374151;
+            font-size: 0.85rem;
+        }
+
+        .estructura-select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236366f1' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 35px;
+        }
+
+        .estructura-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .estructura-select option {
+            padding: 8px;
+            background: white;
+            color: #374151;
+        }
+
+        /* Caja de Contexto */
+        .contexto-box {
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            border-left: 4px solid var(--primary);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 0.85rem;
+            color: #1e40af;
+            line-height: 1.5;
+            flex-shrink: 0;
+        }
+
+        /* Inputs */
+        .input-group {
+            margin-bottom: 12px;
+            flex-shrink: 0;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        /* Botones */
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            width: 100%;
+            margin-bottom: 8px;
+            padding: 12px;
+            font-size: 0.95rem;
+            flex-shrink: 0;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--secondary) 0%, #059669 100%);
+            color: white;
+            flex: 1;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger) 0%, #dc2626 100%);
+            color: white;
+            flex: 1;
+        }
+
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 8px;
+            flex-shrink: 0;
+        }
+
+        /* Recorridos */
+        .recorridos-section {
+            display: none;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 2px dashed #e5e7eb;
+            flex-shrink: 0;
+        }
+
+        .recorridos-section.active {
+            display: block;
+        }
+
+        .recorridos-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #6b7280;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .recorridos-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        .btn-recorrido {
+            padding: 6px 10px;
+            font-size: 0.8rem;
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-recorrido:hover {
+            transform: scale(1.03);
+            box-shadow: 0 4px 6px rgba(139, 92, 246, 0.3);
+        }
+
+        /* Resultado */
+        .resultado-container {
+            margin-top: auto;
+            background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+            border-radius: 10px;
+            padding: 12px;
+            color: #10b981;
+            font-family: 'Courier New', monospace;
+            font-size: 0.8rem;
+            min-height: 70px;
+            max-height: 120px;
+            overflow-y: auto;
+            border: 1px solid #374151;
+            flex-shrink: 0;
+        }
+
+        /* Visualización */
+        .viz-container {
+            flex: 1;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border: 2px dashed #cbd5e1;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            position: relative;
+            overflow: hidden;
+            min-height: 0;
+        }
+
+        #visualization {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Métricas */
+        .metrics-section {
+            margin-top: auto;
+            flex-shrink: 0;
+        }
+
+        .metrics-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 12px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 10px;
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%);
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            border: 2px solid #e5e7eb;
+            transition: all 0.3s;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 10px rgba(0,0,0,0.1);
+            border-color: var(--primary);
+        }
+
+        .metric-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .metric-label {
+            font-size: 0.7rem;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+            font-weight: 600;
+        }
+
+        /* Modal Recorridos */
+        .recorrido-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 999;
+            display: none;
+            backdrop-filter: blur(4px);
+        }
+
+        .recorrido-overlay.active {
+            display: block;
+        }
+
+        .recorrido-visual {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px 40px;
+            border-radius: 16px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+            z-index: 1000;
+            display: none;
+            text-align: center;
+            min-width: 400px;
+            max-width: 90%;
+        }
+
+        .recorrido-visual.active {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translate(-50%, -60%);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, -50%);
+            }
+        }
+
+        .recorrido-secuencia {
+            display: flex;
+            gap: 8px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .recorrido-item {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1rem;
+            opacity: 0;
+            transform: scale(0.5);
+        }
+
+        .recorrido-item.show {
+            animation: popIn 0.4s ease-out forwards;
+        }
+
+        @keyframes popIn {
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .recorrido-close {
+            margin-top: 20px;
+            padding: 8px 24px;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .app-container {
+                grid-template-columns: 1fr;
+            }
+            .panel {
+                height: auto;
+                max-height: 500px;
+            }
+            .main-header h1 {
+                font-size: 1.8rem;
+            }
+        }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Visualizador Académico de Estructuras de Datos</h1>
-        <p class="subtitulo">Contexto: Gestión de pensum universitario, prerequisitos y catálogo de cursos</p>
-        
-        <div class="main-grid">
-            <div class="panel">
-                <h2>Panel de Control</h2>
-                <select id="estructuraSelect" class="estructura-selector">
-                    <option value="lista">Lista Enlazada</option>
-                    <option value="pila">Pila (Stack)</option>
-                    <option value="cola">Cola (Queue)</option>
-                    <option value="arbol_binario">Árbol Binario</option>
-                    <option value="arbol_avl">Árbol AVL</option>
-                    <option value="arbol_b">Árbol B</option>
-                    <option value="arbol_general">Árbol General</option>
-                    <option value="hash">Tabla Hash</option>
-                    <option value="grafo">Grafo</option>
-                </select>
-                
-                <div id="contextoBox" class="contexto-box"></div>
-                
+
+    <header class="main-header">
+        <h1>🎓 Visualizador de Estructuras de Datos</h1>
+        <p>Contexto Educativo: Gestión de Pensum, Prerequisitos y Catálogo Académico</p>
+    </header>
+
+    <div class="app-container">
+        <!-- Panel de Control -->
+        <div class="panel">
+            <div class="panel-title">⚙️ Panel de Control</div>
+            
+            <div class="panel-content">
+                <div class="control-section">
+                    <label class="control-label">Estructura de Datos:</label>
+                    <select id="estructuraSelect" class="estructura-select">
+                        <option value="lista">📋 Lista Enlazada</option>
+                        <option value="pila">📚 Pila (Stack)</option>
+                        <option value="cola">⏱️ Cola (Queue)</option>
+                        <option value="arbol_binario">🌳 Árbol Binario</option>
+                        <option value="arbol_avl">⚖️ Árbol AVL</option>
+                        <option value="arbol_b">🌲 Árbol B</option>
+                        <option value="arbol_general">🏛️ Árbol General</option>
+                        <option value="hash">🔑 Tabla Hash</option>
+                        <option value="grafo">🕸️ Grafo (Prerequisitos)</option>
+                    </select>
+                </div>
+
+                <div id="contextoInfo" class="contexto-box">
+                    Selecciona una estructura para ver su aplicación académica.
+                </div>
+
                 <div class="input-group">
-                    <label id="valorLabel">Valor (ej: MAT-101):</label>
-                    <input type="text" id="valorInput" placeholder="MAT-101">
+                    <label class="control-label">Valor (Código de Curso/Dato):</label>
+                    <input type="text" id="valorInput" class="input-field" placeholder="Ej: MAT-101">
                 </div>
-                
+
                 <div class="input-group" id="claveGroup" style="display:none;">
-                    <label>Clave única (ej: código curso):</label>
-                    <input type="text" id="claveInput" placeholder="MAT-101">
+                    <label class="control-label">Clave (Identificador Único):</label>
+                    <input type="text" id="claveInput" class="input-field" placeholder="Ej: EST-001">
                 </div>
+
+                <button class="btn btn-primary" onclick="insertar()">
+                    <span>➕</span> Insertar Elemento
+                </button>
                 
-                <button class="btn btn-primary" onclick="insertar()">Insertar</button>
-                <button class="btn btn-secondary" onclick="buscar()">Buscar</button>
-                <button class="btn btn-danger" onclick="eliminar()">Eliminar</button>
-                
-                <div id="recorridosDiv" style="display:none; margin-top: 10px;">
-                    <button class="btn btn-primary" onclick="animarRecorridos('preorden')">Animar Preorden</button>
-                    <button class="btn btn-primary" onclick="animarRecorridos('inorden')">Animar Inorden</button>
-                    <button class="btn btn-primary" onclick="animarRecorridos('postorden')">Animar Postorden</button>
+                <div class="btn-group">
+                    <button class="btn btn-success" onclick="buscar()">
+                        <span>🔍</span> Buscar
+                    </button>
+                    <button class="btn btn-danger" onclick="eliminar()">
+                        <span>🗑️</span> Eliminar
+                    </button>
                 </div>
-                
-                <div id="grafosDiv" style="display:none; margin-top: 10px;">
-                    <button class="btn btn-primary" onclick="animarRecorridos('dfs')">Animar DFS</button>
-                    <button class="btn btn-primary" onclick="animarRecorridos('bfs')">Animar BFS</button>
+
+                <div id="recorridosGroup" class="recorridos-section">
+                    <div class="recorridos-title">🎬 Recorridos Animados:</div>
+                    <div class="recorridos-grid">
+                        <button class="btn-recorrido" onclick="animarRecorrido('preorden')">Preorden</button>
+                        <button class="btn-recorrido" onclick="animarRecorrido('inorden')">Inorden</button>
+                        <button class="btn-recorrido" onclick="animarRecorrido('postorden')">Postorden</button>
+                        <button class="btn-recorrido" onclick="animarRecorrido('dfs')">DFS</button>
+                        <button class="btn-recorrido" onclick="animarRecorrido('bfs')">BFS</button>
+                    </div>
                 </div>
-                
-                <div class="result-box">
-                    <h3>Resultado:</h3>
-                    <pre id="resultado">Seleccione una estructura para comenzar...</pre>
+
+                <div class="resultado-container" id="resultado">
+                    💡 Ingresa datos y comienza a interactuar...
                 </div>
-                
-                <div class="guia-uso" id="guiaUso"></div>
+            </div>
+        </div>
+
+        <!-- Panel de Visualización -->
+        <div class="panel">
+            <div class="panel-title">📊 Visualización Gráfica</div>
+            <div class="viz-container">
+                <div id="visualization"></div>
             </div>
             
-            <div class="panel">
-                <h2>Visualización Interactiva</h2>
-                <div id="visualization"></div>
-                <h2>Métricas de Rendimiento</h2>
-                <div class="metrics" id="metricsContainer"></div>
+            <div class="metrics-section">
+                <div class="metrics-title">📈 Métricas de Rendimiento</div>
+                <div class="metrics-grid" id="metricsContainer">
+                    <!-- Métricas dinámicas -->
+                </div>
             </div>
         </div>
     </div>
 
+    <!-- Overlay y Modal para Recorridos -->
+    <div class="recorrido-overlay" id="recorridoOverlay" onclick="cerrarRecorrido()"></div>
+    <div class="recorrido-visual" id="recorridoVisual">
+        <h2 style="color: var(--primary-dark); margin-bottom: 10px;">🎬 Recorrido <span id="recorridoTipo"></span></h2>
+        <p style="color: #6b7280; margin-bottom: 20px;">Secuencia de visita:</p>
+        <div class="recorrido-secuencia" id="recorridoSecuencia"></div>
+        <button class="recorrido-close" onclick="cerrarRecorrido()">Cerrar</button>
+    </div>
+
     <script>
-        let currentNetwork = null;
-        let estructuraActual = 'lista';
-        let nodosVisuales = new vis.DataSet();
-        let aristasVisuales = new vis.DataSet();
-
-        const contextoEstructuras = {
-            lista: "Historial de inscripciones o lista de estudiantes pendientes de validación.",
-            pila: "Historial de navegación académica (botón atrás) o pila de tareas de revisión de sílabos.",
-            cola: "Cola de atención para trámites académicos o solicitud de certificados.",
-            arbol_binario: "Árbol de decisión para homologaciones o evaluador de rutas de aprendizaje.",
-            arbol_avl: "Catálogo de cursos ordenado por código o créditos (búsqueda O(log n)).",
-            arbol_b: "Índice de base de datos para historiales académicos o registros masivos de notas.",
-            arbol_general: "Jerarquía institucional: Universidad > Facultad > Escuela > Carrera > Cursos.",
-            hash: "Diccionario de cursos: búsqueda instantánea por código (ej: MAT-101 -> Cálculo I).",
-            grafo: "Mapa de prerequisitos: nodos = cursos, aristas = dependencias de aprobación."
+        let network = null;
+        let nodos = new vis.DataSet();
+        let aristas = new vis.DataSet();
+        
+        const contextos = {
+            lista: "Gestión de estudiantes inscritos o historial de cambios de horario.",
+            pila: "Historial de navegación (botón atrás) o pila de tareas pendientes.",
+            cola: "Fila de atención en ventanilla o cola de impresión de certificados.",
+            arbol_binario: "Árbol de decisiones para evaluación de conocimientos.",
+            arbol_avl: "Catálogo de cursos ordenado por código con búsqueda O(log n).",
+            arbol_b: "Índice de base de datos para notas y expedientes masivos.",
+            arbol_general: "Jerarquía: Universidad → Facultad → Escuela → Carrera.",
+            hash: "Búsqueda instantánea de expedientes por carnét (O(1)).",
+            grafo: "Mapa de prerequisitos: nodos=cursos, aristas=dependencias."
         };
 
-        const guiasUso = {
-            lista: "Inserte códigos de cursos (ej: MAT-101, FIS-200). Se mostrarán en orden de inserción.",
-            pila: "Inserte cursos. El último en entrar es el primero en salir (LIFO). Use Eliminar para desapilar.",
-            cola: "Inserte cursos. El primero en entrar es el primero en salir (FIFO). Use Eliminar para desencolar.",
-            arbol_binario: "Inserte códigos. Se ordenan automáticamente. Use los botones de recorrido para animar.",
-            arbol_avl: "Inserte 3-5 cursos. Observe cómo se reequilibra automáticamente tras cada inserción.",
-            arbol_b: "Inserte códigos. Visualice la estructura jerárquica de nodos y divisiones.",
-            arbol_general: "Inserte un valor para la raíz. Luego inserte hijos indicando el nodo padre.",
-            hash: "Ingrese CLAVE (código) y VALOR (nombre/créditos). Observe métricas de colisiones.",
-            grafo: "Ingrese ORIGEN y DESTINO para crear aristas (prerequisitos). O deje destino vacío para nodo aislado."
-        };
-
-        document.addEventListener('DOMContentLoaded', function() {
+        document.addEventListener('DOMContentLoaded', () => {
+            initVis();
             actualizarContexto();
             obtenerDatos();
-            obtenerMetricas();
         });
 
-        document.getElementById('estructuraSelect').addEventListener('change', function() {
-            estructuraActual = this.value;
+        document.getElementById('estructuraSelect').addEventListener('change', () => {
             actualizarContexto();
             obtenerDatos();
-            obtenerMetricas();
             document.getElementById('valorInput').value = '';
             document.getElementById('claveInput').value = '';
         });
 
         function actualizarContexto() {
-            document.getElementById('contextoBox').textContent = contextoEstructuras[estructuraActual];
-            document.getElementById('guiaUso').textContent = guiasUso[estructuraActual];
-            document.getElementById('claveGroup').style.display = estructuraActual === 'hash' ? 'block' : 'none';
-            document.getElementById('recorridosDiv').style.display = estructuraActual === 'arbol_binario' ? 'block' : 'none';
-            document.getElementById('grafosDiv').style.display = estructuraActual === 'grafo' ? 'block' : 'none';
-            document.getElementById('valorLabel').textContent = estructuraActual === 'hash' ? 'Valor (ej: Cálculo I):' : 
-                                                                estructuraActual === 'grafo' ? 'Nodo Origen (ej: MAT-101):' : 'Código de curso (ej: MAT-101):';
+            const tipo = document.getElementById('estructuraSelect').value;
+            document.getElementById('contextoInfo').textContent = contextos[tipo] || "";
+            
+            document.getElementById('claveGroup').style.display = (tipo === 'hash') ? 'block' : 'none';
+            
+            const esArbol = ['arbol_binario', 'arbol_avl', 'arbol_b', 'arbol_general'].includes(tipo);
+            const esGrafo = tipo === 'grafo';
+            document.getElementById('recorridosGroup').classList.toggle('active', esArbol || esGrafo);
         }
 
-        async function apiRequest(operacion, datos = null, metodo = 'GET') {
-            const url = `/api/${estructuraActual}/${operacion}`;
-            const options = { method: metodo, headers: { 'Content-Type': 'application/json' } };
-            if (datos && metodo === 'POST') options.body = JSON.stringify(datos);
+        async function apiCall(operacion, datos = null, metodo = 'GET') {
+            const tipo = document.getElementById('estructuraSelect').value;
+            const url = `/api/${tipo}/${operacion}`;
+            
             try {
-                const response = await fetch(url, options);
-                return await response.json();
-            } catch (error) {
-                return { error: error.message };
+                const opts = { method: metodo, headers: { 'Content-Type': 'application/json' } };
+                if (datos) opts.body = JSON.stringify(datos);
+                
+                const res = await fetch(url, opts);
+                return await res.json();
+            } catch (err) {
+                return { error: "Error de conexión." };
             }
         }
 
         async function insertar() {
-            const valor = document.getElementById('valorInput').value.trim();
+            const val = document.getElementById('valorInput').value.trim();
             const clave = document.getElementById('claveInput').value.trim();
-            if (!valor && estructuraActual !== 'grafo') { mostrarResultado('Ingrese un valor o código'); return; }
             
-            let datos = {};
-            if (estructuraActual === 'hash') datos = { clave: clave || valor, valor: valor };
-            else if (estructuraActual === 'grafo') {
-                const destino = prompt('Ingrese nodo destino (dejar vacío para nodo aislado):');
-                datos = destino ? { origen: valor, destino: destino } : { nodo: valor };
-            } else if (estructuraActual === 'arbol_general') {
-                const padre = prompt('Ingrese valor del padre (dejar vacío para raíz):');
-                datos = padre ? { padre: padre, hijo: valor } : { valor: valor };
-            } else datos = { valor };
+            if (!val) {
+                log("⚠️ Ingresa un valor.");
+                return;
+            }
 
-            const res = await apiRequest('insertar', datos, 'POST');
-            mostrarResultado(JSON.stringify(res, null, 2));
-            obtenerDatos();
-            obtenerMetricas();
+            let data = {};
+            const tipo = document.getElementById('estructuraSelect').value;
+
+            if (tipo === 'hash') data = { clave: clave || val, valor: val };
+            else if (tipo === 'grafo') {
+                const dest = prompt("Nodo destino (vacío = nodo simple):");
+                data = dest ? { origen: val, destino: dest } : { nodo: val };
+            } else if (tipo === 'arbol_general') {
+                const padre = prompt("Padre (vacío = raíz):");
+                data = padre ? { padre, hijo: val } : { valor: val };
+            } else data = { valor: val };
+
+            const res = await apiCall('insertar', data, 'POST');
+            log(res.error ? `❌ ${res.error}` : `✅ Insertado: ${val}`);
+            
             document.getElementById('valorInput').value = '';
             document.getElementById('claveInput').value = '';
+            obtenerDatos();
         }
 
         async function buscar() {
-            const valor = document.getElementById('valorInput').value.trim();
-            const clave = document.getElementById('claveInput').value.trim();
-            if (!valor && estructuraActual !== 'grafo') { mostrarResultado('Ingrese un valor o clave'); return; }
-            let datos = estructuraActual === 'hash' ? { clave: clave || valor } : { valor };
-            const res = await apiRequest('buscar', datos, 'POST');
-            mostrarResultado(JSON.stringify(res, null, 2));
+            const val = document.getElementById('valorInput').value.trim();
+            if (!val) { log("⚠️ Ingresa un valor."); return; }
+            
+            const data = document.getElementById('estructuraSelect').value === 'hash' 
+                ? { clave: document.getElementById('claveInput').value.trim() || val } 
+                : { valor: val };
+                
+            const res = await apiCall('buscar', data, 'POST');
+            log(`🔍 ${JSON.stringify(res, null, 2)}`);
         }
 
         async function eliminar() {
-            const valor = document.getElementById('valorInput').value.trim();
-            const clave = document.getElementById('claveInput').value.trim();
-            if (!valor) { mostrarResultado('Ingrese un valor o clave'); return; }
-            let datos = estructuraActual === 'hash' ? { clave: clave || valor } : { valor };
-            const res = await apiRequest('eliminar', datos, 'POST');
-            mostrarResultado(JSON.stringify(res, null, 2));
-            obtenerDatos();
-            obtenerMetricas();
-        }
+            const val = document.getElementById('valorInput').value.trim();
+            if (!val) { log("⚠️ Ingresa un valor."); return; }
 
-        async function animarRecorridos(tipo) {
-            const res = await apiRequest(tipo === 'dfs' || tipo === 'bfs' ? 'obtener' : 'recorridos');
-            if (res.error) { mostrarResultado(res.error); return; }
+            const data = document.getElementById('estructuraSelect').value === 'hash' 
+                ? { clave: document.getElementById('claveInput').value.trim() || val } 
+                : { valor: val };
+                
+            const res = await apiCall('eliminar', data, 'POST');
+            log(`🗑️ ${JSON.stringify(res, null, 2)}`);
             
-            let secuencia = [];
-            if (tipo === 'preorden') secuencia = res.preorden || [];
-            else if (tipo === 'inorden') secuencia = res.inorden || [];
-            else if (tipo === 'postorden') secuencia = res.postorden || [];
-            else if (tipo === 'dfs') secuencia = res.nodos || [];
-            else if (tipo === 'bfs') secuencia = res.nodos || [];
-
-            mostrarResultado(`Animando ${tipo.toUpperCase()}: ${secuencia.join(' -> ')}`);
-            ejecutarAnimacion(secuencia, tipo);
+            document.getElementById('valorInput').value = '';
+            document.getElementById('claveInput').value = '';
+            obtenerDatos();
         }
 
-        function ejecutarAnimacion(secuencia, tipo) {
-            if (!secuencia.length || !currentNetwork) return;
+        async function animarRecorrido(tipo) {
+            const res = await apiCall(tipo === 'dfs' || tipo === 'bfs' ? 'obtener' : 'recorridos');
+            if (res.error) { log(`❌ ${res.error}`); return; }
+
+            let secuencia = [];
+            if (res.preorden && tipo === 'preorden') secuencia = res.preorden;
+            else if (res.inorden && tipo === 'inorden') secuencia = res.inorden;
+            else if (res.postorden && tipo === 'postorden') secuencia = res.postorden;
+            else if (res.nodos) secuencia = res.nodos;
+
+            mostrarRecorridoVisual(tipo, secuencia);
+            animarNodos(secuencia);
+        }
+
+        function mostrarRecorridoVisual(tipo, secuencia) {
+            document.getElementById('recorridoOverlay').classList.add('active');
+            document.getElementById('recorridoVisual').classList.add('active');
+            document.getElementById('recorridoTipo').textContent = tipo.toUpperCase();
+            
+            const secuenciaDiv = document.getElementById('recorridoSecuencia');
+            secuenciaDiv.innerHTML = '';
+            
+            secuencia.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'recorrido-item';
+                div.textContent = item;
+                div.style.animationDelay = `${index * 0.15}s`;
+                secuenciaDiv.appendChild(div);
+                setTimeout(() => div.classList.add('show'), 100 + (index * 150));
+            });
+        }
+
+        function cerrarRecorrido() {
+            document.getElementById('recorridoOverlay').classList.remove('active');
+            document.getElementById('recorridoVisual').classList.remove('active');
+        }
+
+        function animarNodos(secuencia) {
             let i = 0;
             const intervalo = setInterval(() => {
-                if (i >= secuencia.length) { clearInterval(intervalo); restaurarEstilos(); return; }
-                resaltarNodo(secuencia[i], '#f59e0b');
+                if (i >= secuencia.length) { clearInterval(intervalo); restaurarColores(); return; }
+                resaltarNodo(secuencia[i]);
                 i++;
-            }, 800);
+            }, 1000);
         }
 
-        function resaltarNodo(id, color) {
-            const nodo = nodosVisuales.get(id);
-            if (nodo) nodosVisuales.update({ id: id, color: { background: color } });
-        }
-
-        function restaurarEstilos() {
-            const nodos = nodosVisuales.get();
-            nodos.forEach(n => nodosVisuales.update({ id: n.id, color: { background: '#3b82f6' } }));
+        function initVis() {
+            const container = document.getElementById('visualization');
+            const options = {
+                nodes: {
+                    shape: 'box',
+                    font: { size: 13, color: '#ffffff' },
+                    color: { background: '#6366f1', border: '#4f46e5', highlight: { background: '#f59e0b' } },
+                    margin: 10,
+                    borderRadius: 6
+                },
+                edges: {
+                    color: { color: '#94a3b8', highlight: '#f59e0b' },
+                    width: 2,
+                    arrows: { to: { enabled: true, scaleFactor: 0.5 } }
+                },
+                layout: {
+                    hierarchical: {
+                        enabled: true,
+                        direction: 'UD',
+                        levelSeparation: 150,
+                        nodeSpacing: 120
+                    }
+                },
+                physics: false,
+                height: '100%',
+                width: '100%'
+            };
+            network = new vis.Network(container, { nodes: nodos, edges: aristas }, options);
         }
 
         async function obtenerDatos() {
-            const datos = await apiRequest('obtener');
-            visualizarEstructura(datos);
+            const tipo = document.getElementById('estructuraSelect').value;
+            const data = await apiCall('obtener');
+            
+            nodos.clear(); aristas.clear();
+
+            if (tipo === 'grafo' && data.nodos) {
+                data.nodos.forEach(n => nodos.add({ id: n, label: n, color: { background: '#10b981' } }));
+                data.aristas.forEach(([u, v]) => aristas.add({ from: u, to: v }));
+            } else if (Array.isArray(data)) {
+                data.forEach((v, i) => nodos.add({ id: i, label: v, color: { background: '#10b981' } }));
+                for (let i = 0; i < data.length - 1; i++) aristas.add({ from: i, to: i + 1 });
+            } else if (data.claves !== undefined) {
+                procesarArbolB(data);
+            } else {
+                nodos.add({ id: 0, label: "Vacío", color: { background: '#9ca3af' } });
+            }
+            
+            obtenerMetricas();
+            setTimeout(() => network?.fit({ animation: { duration: 300 } }), 100);
+        }
+
+        function procesarArbolB(nodo, parentId = null, idCounter = { val: 0 }) {
+            const myId = idCounter.val++;
+            nodos.add({ id: myId, label: nodo.claves.join(', '), color: { background: '#f59e0b' } });
+            if (parentId !== null) aristas.add({ from: parentId, to: myId });
+            if (nodo.hijos) nodo.hijos.forEach(h => procesarArbolB(h, myId, idCounter));
         }
 
         async function obtenerMetricas() {
-            const metricas = await apiRequest('metricas');
-            mostrarMetricas(metricas);
-        }
-
-        function mostrarResultado(texto) {
-            document.getElementById('resultado').textContent = texto;
-        }
-
-        function mostrarMetricas(metricas) {
+            const metrics = await apiCall('metricas');
             const container = document.getElementById('metricsContainer');
             container.innerHTML = '';
-            if (metricas.error || Object.keys(metricas).length === 0) {
-                container.innerHTML = '<div class="metric-card"><div class="label">Sin métricas</div></div>';
+            
+            if (metrics.error || !Object.keys(metrics).length) {
+                container.innerHTML = '<div class="metric-card"><div class="metric-label">Sin datos</div></div>';
                 return;
             }
-            for (const [key, value] of Object.entries(metricas)) {
-                const card = document.createElement('div');
-                card.className = 'metric-card';
-                card.innerHTML = `<div class="label">${key.replace(/_/g, ' ')}</div><div class="value">${value}</div>`;
-                container.appendChild(card);
+            
+            for (const [key, val] of Object.entries(metrics)) {
+                container.innerHTML += `
+                    <div class="metric-card">
+                        <div class="metric-value">${val}</div>
+                        <div class="metric-label">${key.replace(/_/g, ' ')}</div>
+                    </div>`;
             }
         }
 
-        function visualizarEstructura(datos) {
-            const container = document.getElementById('visualization');
-            nodosVisuales = new vis.DataSet();
-            aristasVisuales = new vis.DataSet();
-            if (currentNetwork) currentNetwork.destroy();
-
-            if (estructuraActual === 'grafo' && datos.nodos) {
-                datos.nodos.forEach((n, i) => nodosVisuales.add({ id: n, label: String(n) }));
-                datos.aristas.forEach(([a, b]) => aristasVisuales.add({ from: a, to: b, arrows: 'to' }));
-            } else if (Array.isArray(datos)) {
-                datos.forEach((val, i) => nodosVisuales.add({ id: i, label: String(val), color: { background: '#3b82f6' } }));
-                for (let i = 0; i < datos.length - 1; i++) aristasVisuales.add({ from: i, to: i + 1, arrows: 'to' });
-            } else if (datos.claves !== undefined) {
-                visualizarArbolB(datos);
-                return;
-            } else {
-                nodosVisuales.add({ id: 0, label: 'Estructura vacía', color: { background: '#cbd5e1' } });
-            }
-
-            const data = { nodes: nodosVisuales, edges: aristasVisuales };
-            const options = {
-                nodes: { shape: 'box', font: { size: 13 }, color: { border: '#1e293b' }, margin: 8 },
-                edges: { color: '#475569', width: 2, smooth: { type: 'cubicBezier' } },
-                layout: { hierarchical: { enabled: true, direction: 'LR', sortMethod: 'directed' } },
-                physics: false
-            };
-            currentNetwork = new vis.Network(container, data, options);
+        function log(msg) { document.getElementById('resultado').textContent = msg; }
+        
+        function resaltarNodo(label) {
+            const node = nodos.get().find(n => n.label == label);
+            if (node) nodos.update({ id: node.id, color: { background: '#f59e0b' } });
         }
 
-        function visualizarArbolB(datos) {
-            let idCounter = 0;
-            function procesarNodo(nodo, parentId = null) {
-                const cid = idCounter++;
-                nodosVisuales.add({ id: cid, label: nodo.claves.join(', '), color: { background: '#059669' } });
-                if (parentId !== null) aristasVisuales.add({ from: parentId, to: cid });
-                if (nodo.hijos) nodo.hijos.forEach(h => procesarNodo(h, cid));
-            }
-            procesarNodo(datos);
-            const data = { nodes: nodosVisuales, edges: aristasVisuales };
-            const options = {
-                nodes: { shape: 'box', font: { size: 12 }, color: { border: '#064e3b' } },
-                edges: { color: '#064e3b', width: 2 },
-                layout: { hierarchical: { enabled: true, direction: 'UD' } },
-                physics: false
-            };
-            currentNetwork = new vis.Network(document.getElementById('visualization'), data, options);
+        function restaurarColores() {
+            nodos.get().forEach(n => {
+                nodos.update({ id: n.id, color: { background: '#6366f1' } });
+            });
         }
     </script>
 </body>
