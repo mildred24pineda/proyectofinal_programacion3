@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualizador Académico - Estructuras de Datos</title>
+    <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+        h1 { text-align: center; color: white; margin-bottom: 10px; font-size: 2.2em; }
+        .subtitulo { text-align: center; color: #e0e7ff; margin-bottom: 25px; font-size: 1em; }
+        .main-grid { display: grid; grid-template-columns: 320px 1fr; gap: 20px; }
+        .panel { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 8px 25px rgba(0,0,0,0.25); }
+        .panel h2 { color: #1e40af; margin-bottom: 12px; font-size: 1.2em; border-bottom: 2px solid #1e40af; padding-bottom: 8px; }
+        .estructura-selector { width: 100%; padding: 10px; margin-bottom: 12px; border: 2px solid #cbd5e1; border-radius: 6px; font-size: 0.95em; }
+        .contexto-box { background: #f1f5f9; padding: 10px; border-radius: 6px; margin-bottom: 15px; font-size: 0.85em; color: #475569; }
+        .input-group { margin-bottom: 12px; }
+        .input-group label { display: block; margin-bottom: 4px; color: #334155; font-weight: 600; font-size: 0.9em; }
+        .input-group input { width: 100%; padding: 8px; border: 2px solid #cbd5e1; border-radius: 5px; font-size: 0.95em; }
+        .btn { width: 100%; padding: 10px; margin: 4px 0; border: none; border-radius: 6px; font-size: 0.95em; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+        .btn-primary { background: #1e40af; color: white; }
+        .btn-primary:hover { background: #1e3a8a; }
+        .btn-secondary { background: #059669; color: white; }
+        .btn-secondary:hover { background: #047857; }
+        .btn-danger { background: #dc2626; color: white; }
+        .btn-danger:hover { background: #b91c1c; }
+        #visualization { width: 100%; height: 520px; border: 2px solid #e2e8f0; border-radius: 8px; margin-bottom: 15px; }
+        .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-top: 12px; }
+        .metric-card { background: #f8fafc; padding: 10px; border-radius: 6px; text-align: center; border: 1px solid #e2e8f0; }
+        .metric-card .label { font-size: 0.75em; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }
+        .metric-card .value { font-size: 1.3em; font-weight: bold; color: #1e40af; }
+        .result-box { background: #f1f5f9; padding: 12px; border-radius: 6px; margin-top: 12px; min-height: 70px; max-height: 150px; overflow-y: auto; }
+        .result-box h3 { color: #334155; margin-bottom: 6px; font-size: 0.95em; }
+        .result-box pre { white-space: pre-wrap; word-wrap: break-word; font-family: 'Courier New', monospace; color: #1e293b; font-size: 0.85em; }
+        .guia-uso { background: #eff6ff; padding: 10px; border-radius: 6px; margin-top: 15px; font-size: 0.8em; color: #1e40af; border-left: 3px solid #3b82f6; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Visualizador Académico de Estructuras de Datos</h1>
+        <p class="subtitulo">Contexto: Gestión de pensum universitario, prerequisitos y catálogo de cursos</p>
+        
+        <div class="main-grid">
+            <div class="panel">
+                <h2>Panel de Control</h2>
+                <select id="estructuraSelect" class="estructura-selector">
+                    <option value="lista">Lista Enlazada</option>
+                    <option value="pila">Pila (Stack)</option>
+                    <option value="cola">Cola (Queue)</option>
+                    <option value="arbol_binario">Árbol Binario</option>
+                    <option value="arbol_avl">Árbol AVL</option>
+                    <option value="arbol_b">Árbol B</option>
+                    <option value="arbol_general">Árbol General</option>
+                    <option value="hash">Tabla Hash</option>
+                    <option value="grafo">Grafo</option>
+                </select>
+                
+                <div id="contextoBox" class="contexto-box"></div>
+                
+                <div class="input-group">
+                    <label id="valorLabel">Valor (ej: MAT-101):</label>
+                    <input type="text" id="valorInput" placeholder="MAT-101">
+                </div>
+                
+                <div class="input-group" id="claveGroup" style="display:none;">
+                    <label>Clave única (ej: código curso):</label>
+                    <input type="text" id="claveInput" placeholder="MAT-101">
+                </div>
+                
+                <button class="btn btn-primary" onclick="insertar()">Insertar</button>
+                <button class="btn btn-secondary" onclick="buscar()">Buscar</button>
+                <button class="btn btn-danger" onclick="eliminar()">Eliminar</button>
+                
+                <div id="recorridosDiv" style="display:none; margin-top: 10px;">
+                    <button class="btn btn-primary" onclick="animarRecorridos('preorden')">Animar Preorden</button>
+                    <button class="btn btn-primary" onclick="animarRecorridos('inorden')">Animar Inorden</button>
+                    <button class="btn btn-primary" onclick="animarRecorridos('postorden')">Animar Postorden</button>
+                </div>
+                
+                <div id="grafosDiv" style="display:none; margin-top: 10px;">
+                    <button class="btn btn-primary" onclick="animarRecorridos('dfs')">Animar DFS</button>
+                    <button class="btn btn-primary" onclick="animarRecorridos('bfs')">Animar BFS</button>
+                </div>
+                
+                <div class="result-box">
+                    <h3>Resultado:</h3>
+                    <pre id="resultado">Seleccione una estructura para comenzar...</pre>
+                </div>
+                
+                <div class="guia-uso" id="guiaUso"></div>
+            </div>
+            
+            <div class="panel">
+                <h2>Visualización Interactiva</h2>
+                <div id="visualization"></div>
+                <h2>Métricas de Rendimiento</h2>
+                <div class="metrics" id="metricsContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentNetwork = null;
+        let estructuraActual = 'lista';
+        let nodosVisuales = new vis.DataSet();
+        let aristasVisuales = new vis.DataSet();
+
+        const contextoEstructuras = {
+            lista: "Historial de inscripciones o lista de estudiantes pendientes de validación.",
+            pila: "Historial de navegación académica (botón atrás) o pila de tareas de revisión de sílabos.",
+            cola: "Cola de atención para trámites académicos o solicitud de certificados.",
+            arbol_binario: "Árbol de decisión para homologaciones o evaluador de rutas de aprendizaje.",
+            arbol_avl: "Catálogo de cursos ordenado por código o créditos (búsqueda O(log n)).",
+            arbol_b: "Índice de base de datos para historiales académicos o registros masivos de notas.",
+            arbol_general: "Jerarquía institucional: Universidad > Facultad > Escuela > Carrera > Cursos.",
+            hash: "Diccionario de cursos: búsqueda instantánea por código (ej: MAT-101 -> Cálculo I).",
+            grafo: "Mapa de prerequisitos: nodos = cursos, aristas = dependencias de aprobación."
+        };
+
+        const guiasUso = {
+            lista: "Inserte códigos de cursos (ej: MAT-101, FIS-200). Se mostrarán en orden de inserción.",
+            pila: "Inserte cursos. El último en entrar es el primero en salir (LIFO). Use Eliminar para desapilar.",
+            cola: "Inserte cursos. El primero en entrar es el primero en salir (FIFO). Use Eliminar para desencolar.",
+            arbol_binario: "Inserte códigos. Se ordenan automáticamente. Use los botones de recorrido para animar.",
+            arbol_avl: "Inserte 3-5 cursos. Observe cómo se reequilibra automáticamente tras cada inserción.",
+            arbol_b: "Inserte códigos. Visualice la estructura jerárquica de nodos y divisiones.",
+            arbol_general: "Inserte un valor para la raíz. Luego inserte hijos indicando el nodo padre.",
+            hash: "Ingrese CLAVE (código) y VALOR (nombre/créditos). Observe métricas de colisiones.",
+            grafo: "Ingrese ORIGEN y DESTINO para crear aristas (prerequisitos). O deje destino vacío para nodo aislado."
+        };
+
+        document.addEventListener('DOMContentLoaded', function() {
+            actualizarContexto();
+            obtenerDatos();
+            obtenerMetricas();
+        });
+
+        document.getElementById('estructuraSelect').addEventListener('change', function() {
+            estructuraActual = this.value;
+            actualizarContexto();
+            obtenerDatos();
+            obtenerMetricas();
+            document.getElementById('valorInput').value = '';
+            document.getElementById('claveInput').value = '';
+        });
+
+        function actualizarContexto() {
+            document.getElementById('contextoBox').textContent = contextoEstructuras[estructuraActual];
+            document.getElementById('guiaUso').textContent = guiasUso[estructuraActual];
+            document.getElementById('claveGroup').style.display = estructuraActual === 'hash' ? 'block' : 'none';
+            document.getElementById('recorridosDiv').style.display = estructuraActual === 'arbol_binario' ? 'block' : 'none';
+            document.getElementById('grafosDiv').style.display = estructuraActual === 'grafo' ? 'block' : 'none';
+            document.getElementById('valorLabel').textContent = estructuraActual === 'hash' ? 'Valor (ej: Cálculo I):' : 
+                                                                estructuraActual === 'grafo' ? 'Nodo Origen (ej: MAT-101):' : 'Código de curso (ej: MAT-101):';
+        }
+
+        async function apiRequest(operacion, datos = null, metodo = 'GET') {
+            const url = `/api/${estructuraActual}/${operacion}`;
+            const options = { method: metodo, headers: { 'Content-Type': 'application/json' } };
+            if (datos && metodo === 'POST') options.body = JSON.stringify(datos);
+            try {
+                const response = await fetch(url, options);
+                return await response.json();
+            } catch (error) {
+                return { error: error.message };
+            }
+        }
+
+        async function insertar() {
+            const valor = document.getElementById('valorInput').value.trim();
+            const clave = document.getElementById('claveInput').value.trim();
+            if (!valor && estructuraActual !== 'grafo') { mostrarResultado('Ingrese un valor o código'); return; }
+            
+            let datos = {};
+            if (estructuraActual === 'hash') datos = { clave: clave || valor, valor: valor };
+            else if (estructuraActual === 'grafo') {
+                const destino = prompt('Ingrese nodo destino (dejar vacío para nodo aislado):');
+                datos = destino ? { origen: valor, destino: destino } : { nodo: valor };
+            } else if (estructuraActual === 'arbol_general') {
+                const padre = prompt('Ingrese valor del padre (dejar vacío para raíz):');
+                datos = padre ? { padre: padre, hijo: valor } : { valor: valor };
+            } else datos = { valor };
+
+            const res = await apiRequest('insertar', datos, 'POST');
+            mostrarResultado(JSON.stringify(res, null, 2));
+            obtenerDatos();
+            obtenerMetricas();
+            document.getElementById('valorInput').value = '';
+            document.getElementById('claveInput').value = '';
+        }
+
+        async function buscar() {
+            const valor = document.getElementById('valorInput').value.trim();
+            const clave = document.getElementById('claveInput').value.trim();
+            if (!valor && estructuraActual !== 'grafo') { mostrarResultado('Ingrese un valor o clave'); return; }
+            let datos = estructuraActual === 'hash' ? { clave: clave || valor } : { valor };
+            const res = await apiRequest('buscar', datos, 'POST');
+            mostrarResultado(JSON.stringify(res, null, 2));
+        }
+
+        async function eliminar() {
+            const valor = document.getElementById('valorInput').value.trim();
+            const clave = document.getElementById('claveInput').value.trim();
+            if (!valor) { mostrarResultado('Ingrese un valor o clave'); return; }
+            let datos = estructuraActual === 'hash' ? { clave: clave || valor } : { valor };
+            const res = await apiRequest('eliminar', datos, 'POST');
+            mostrarResultado(JSON.stringify(res, null, 2));
+            obtenerDatos();
+            obtenerMetricas();
+        }
+
+        async function animarRecorridos(tipo) {
+            const res = await apiRequest(tipo === 'dfs' || tipo === 'bfs' ? 'obtener' : 'recorridos');
+            if (res.error) { mostrarResultado(res.error); return; }
+            
+            let secuencia = [];
+            if (tipo === 'preorden') secuencia = res.preorden || [];
+            else if (tipo === 'inorden') secuencia = res.inorden || [];
+            else if (tipo === 'postorden') secuencia = res.postorden || [];
+            else if (tipo === 'dfs') secuencia = res.nodos || [];
+            else if (tipo === 'bfs') secuencia = res.nodos || [];
+
+            mostrarResultado(`Animando ${tipo.toUpperCase()}: ${secuencia.join(' -> ')}`);
+            ejecutarAnimacion(secuencia, tipo);
+        }
+
+        function ejecutarAnimacion(secuencia, tipo) {
+            if (!secuencia.length || !currentNetwork) return;
+            let i = 0;
+            const intervalo = setInterval(() => {
+                if (i >= secuencia.length) { clearInterval(intervalo); restaurarEstilos(); return; }
+                resaltarNodo(secuencia[i], '#f59e0b');
+                i++;
+            }, 800);
+        }
+
+        function resaltarNodo(id, color) {
+            const nodo = nodosVisuales.get(id);
+            if (nodo) nodosVisuales.update({ id: id, color: { background: color } });
+        }
+
+        function restaurarEstilos() {
+            const nodos = nodosVisuales.get();
+            nodos.forEach(n => nodosVisuales.update({ id: n.id, color: { background: '#3b82f6' } }));
+        }
+
+        async function obtenerDatos() {
+            const datos = await apiRequest('obtener');
+            visualizarEstructura(datos);
+        }
+
+        async function obtenerMetricas() {
+            const metricas = await apiRequest('metricas');
+            mostrarMetricas(metricas);
+        }
+
+        function mostrarResultado(texto) {
+            document.getElementById('resultado').textContent = texto;
+        }
+
+        function mostrarMetricas(metricas) {
+            const container = document.getElementById('metricsContainer');
+            container.innerHTML = '';
+            if (metricas.error || Object.keys(metricas).length === 0) {
+                container.innerHTML = '<div class="metric-card"><div class="label">Sin métricas</div></div>';
+                return;
+            }
+            for (const [key, value] of Object.entries(metricas)) {
+                const card = document.createElement('div');
+                card.className = 'metric-card';
+                card.innerHTML = `<div class="label">${key.replace(/_/g, ' ')}</div><div class="value">${value}</div>`;
+                container.appendChild(card);
+            }
+        }
+
+        function visualizarEstructura(datos) {
+            const container = document.getElementById('visualization');
+            nodosVisuales = new vis.DataSet();
+            aristasVisuales = new vis.DataSet();
+            if (currentNetwork) currentNetwork.destroy();
+
+            if (estructuraActual === 'grafo' && datos.nodos) {
+                datos.nodos.forEach((n, i) => nodosVisuales.add({ id: n, label: String(n) }));
+                datos.aristas.forEach(([a, b]) => aristasVisuales.add({ from: a, to: b, arrows: 'to' }));
+            } else if (Array.isArray(datos)) {
+                datos.forEach((val, i) => nodosVisuales.add({ id: i, label: String(val), color: { background: '#3b82f6' } }));
+                for (let i = 0; i < datos.length - 1; i++) aristasVisuales.add({ from: i, to: i + 1, arrows: 'to' });
+            } else if (datos.claves !== undefined) {
+                visualizarArbolB(datos);
+                return;
+            } else {
+                nodosVisuales.add({ id: 0, label: 'Estructura vacía', color: { background: '#cbd5e1' } });
+            }
+
+            const data = { nodes: nodosVisuales, edges: aristasVisuales };
+            const options = {
+                nodes: { shape: 'box', font: { size: 13 }, color: { border: '#1e293b' }, margin: 8 },
+                edges: { color: '#475569', width: 2, smooth: { type: 'cubicBezier' } },
+                layout: { hierarchical: { enabled: true, direction: 'LR', sortMethod: 'directed' } },
+                physics: false
+            };
+            currentNetwork = new vis.Network(container, data, options);
+        }
+
+        function visualizarArbolB(datos) {
+            let idCounter = 0;
+            function procesarNodo(nodo, parentId = null) {
+                const cid = idCounter++;
+                nodosVisuales.add({ id: cid, label: nodo.claves.join(', '), color: { background: '#059669' } });
+                if (parentId !== null) aristasVisuales.add({ from: parentId, to: cid });
+                if (nodo.hijos) nodo.hijos.forEach(h => procesarNodo(h, cid));
+            }
+            procesarNodo(datos);
+            const data = { nodes: nodosVisuales, edges: aristasVisuales };
+            const options = {
+                nodes: { shape: 'box', font: { size: 12 }, color: { border: '#064e3b' } },
+                edges: { color: '#064e3b', width: 2 },
+                layout: { hierarchical: { enabled: true, direction: 'UD' } },
+                physics: false
+            };
+            currentNetwork = new vis.Network(document.getElementById('visualization'), data, options);
+        }
+    </script>
+</body>
+</html>
