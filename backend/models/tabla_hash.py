@@ -1,7 +1,8 @@
 class NodoHash:
-    def __init__(self, clave, valor):
+    def __init__(self, clave, valor, horario=None):  
         self.clave = clave
         self.valor = valor
+        self.horario = horario  
         self.siguiente = None
 
 class TablaHash:
@@ -13,9 +14,9 @@ class TablaHash:
     def _hash(self, clave):
         return hash(clave) % self.capacidad
     
-    def insertar(self, clave, valor):
+    def insertar(self, clave, valor, horario=None):
         indice = self._hash(clave)
-        nuevo_nodo = NodoHash(clave, valor)
+        nuevo_nodo = NodoHash(clave, valor, horario)  
         
         if self.tabla[indice] is None:
             self.tabla[indice] = nuevo_nodo
@@ -26,7 +27,8 @@ class TablaHash:
                 actual = actual.siguiente
             
             if actual.clave == clave:
-                actual.valor = valor  # Actualizar valor si la clave ya existe
+                actual.valor = valor
+                actual.horario = horario  # ← Actualiza también el horario
             else:
                 actual.siguiente = nuevo_nodo
                 self.tamaño += 1
@@ -37,7 +39,10 @@ class TablaHash:
         
         while actual:
             if actual.clave == clave:
-                return actual.valor
+                return {
+                    "valor": actual.valor,
+                    "horario": actual.horario
+                }
             actual = actual.siguiente
         return None
     
@@ -63,7 +68,12 @@ class TablaHash:
         for i in range(self.capacidad):
             actual = self.tabla[i]
             while actual:
-                elementos.append({"clave": actual.clave, "valor": actual.valor, "indice": i})
+                elementos.append({
+                    "clave": actual.clave, 
+                    "valor": actual.valor, 
+                    "horario": actual.horario, 
+                    "indice": i
+                })
                 actual = actual.siguiente
         return elementos
     
@@ -78,4 +88,3 @@ class TablaHash:
             "colisiones": colisiones,
             "buckets_ocupados": buckets_ocupados
         }
-    

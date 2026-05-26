@@ -1,267 +1,166 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Visualizador de Estructuras de Datos | Programación III</title>
-    <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
-    
+    <title>Proyecto Final Programación III</title>
+    <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+
     <style>
-        :root {
-            --primary: #6366f1;
-            --primary-dark: #4f46e5;
-            --secondary: #10b981;
-            --accent: #f59e0b;
-            --danger: #ef4444;
-            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            --glass-bg: rgba(255, 255, 255, 0.98);
-            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-        }
-
-        * { 
-            box-sizing: border-box; 
-            margin: 0; 
-            padding: 0; 
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; 
-        }
-
-        html, body {
-            width: 100%;
-            height: 100%;
-            overflow: hidden; /* Evita scroll global */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
 
         body {
-            background: var(--bg-gradient);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
             padding: 20px;
-            display: flex;
-            flex-direction: column;
+            overflow-x: hidden;
         }
 
-        /* Header Mejorado */
-        .main-header {
+        header {
             text-align: center;
-            margin-bottom: 20px;
-            color: white;
-            text-shadow: 0 2px 10px rgba(0,0,0,0.2);
-            flex-shrink: 0;
+            margin-bottom: 25px;
         }
 
-        .main-header h1 {
-            font-size: 2.5rem;
+        header h1 {
+            font-size: 2.2rem;
             font-weight: 800;
+            background: linear-gradient(90deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
             margin-bottom: 8px;
             letter-spacing: -0.5px;
         }
 
-        .main-header p {
-            font-size: 1rem;
-            opacity: 0.95;
-            font-weight: 400;
-        }
-
-        /* Layout Principal - SIN SCROLL */
-        .app-container {
-            display: grid;
-            grid-template-columns: 380px 1fr;
-            gap: 20px;
-            max-width: 1600px;
+        header p {
+            font-size: 0.95rem;
+            color: #94a3b8;
+            max-width: 700px;
             margin: 0 auto;
-            width: 100%;
-            flex: 1;
-            min-height: 0; /* Importante para flex */
+            line-height: 1.4;
         }
 
-        /* Paneles con scroll interno controlado */
+        .container {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+            height: calc(100vh - 170px);
+        }
+
         .panel {
-            background: var(--glass-bg);
-            backdrop-filter: blur(10px);
+            background: #1e293b;
             border-radius: 16px;
-            box-shadow: var(--shadow-lg);
             padding: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            border: 1px solid #334155;
             display: flex;
             flex-direction: column;
-            border: 1px solid rgba(255,255,255,0.3);
-            overflow: hidden; /* Sin scroll en panel */
-            height: calc(100vh - 140px);
+            overflow: hidden;
+        }
+
+        .panel:first-child {
+            overflow-y: auto;
         }
 
         .panel-title {
-            font-size: 1.3rem;
+            font-size: 1.2rem;
             font-weight: 700;
-            color: var(--primary-dark);
-            margin-bottom: 15px;
-            padding-bottom: 10px;
-            border-bottom: 3px solid var(--primary);
-            display: flex;
-            align-items: center;
-            gap: 10px;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #334155;
+            color: #f8fafc;
             flex-shrink: 0;
         }
 
-        /* Contenido scrolleable solo si es necesario */
-        .panel-content {
-            flex: 1;
-            overflow-y: auto;
-            overflow-x: hidden;
-            padding-right: 5px;
-        }
-
-        /* Scrollbar personalizado */
-        .panel-content::-webkit-scrollbar {
-            width: 6px;
-        }
-
-        .panel-content::-webkit-scrollbar-track {
-            background: #f1f1f1;
-            border-radius: 3px;
-        }
-
-        .panel-content::-webkit-scrollbar-thumb {
-            background: #888;
-            border-radius: 3px;
-        }
-
-        .panel-content::-webkit-scrollbar-thumb:hover {
-            background: #555;
-        }
-
-        /* Selector de Estructura - SIN PARPADEO */
-        .control-section {
+        .control-group {
             margin-bottom: 15px;
             flex-shrink: 0;
         }
 
-        .control-label {
+        label {
             display: block;
-            margin-bottom: 6px;
+            margin-bottom: 8px;
             font-weight: 600;
-            color: #374151;
-            font-size: 0.85rem;
+            color: #cbd5e1;
+            font-size: 0.9rem;
         }
 
-        .estructura-select {
+        select,
+        input {
             width: 100%;
-            padding: 10px 12px;
-            border: 2px solid #e5e7eb;
+            padding: 12px 15px;
+            background: #0f172a;
+            border: 2px solid #334155;
             border-radius: 10px;
-            font-size: 0.95rem;
-            background: white;
-            cursor: pointer;
-            transition: all 0.3s;
-            font-weight: 500;
-            -webkit-appearance: none;
-            -moz-appearance: none;
-            appearance: none;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236366f1' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
-            background-repeat: no-repeat;
-            background-position: right 12px center;
-            padding-right: 35px;
-        }
-
-        .estructura-select:focus {
-            outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
-        }
-
-        .estructura-select option {
-            padding: 8px;
-            background: white;
-            color: #374151;
-        }
-
-        /* Caja de Contexto */
-        .contexto-box {
-            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
-            border-left: 4px solid var(--primary);
-            padding: 12px;
-            border-radius: 8px;
-            margin-bottom: 15px;
-            font-size: 0.85rem;
-            color: #1e40af;
-            line-height: 1.5;
-            flex-shrink: 0;
-        }
-
-        /* Inputs */
-        .input-group {
-            margin-bottom: 12px;
-            flex-shrink: 0;
-        }
-
-        .input-field {
-            width: 100%;
-            padding: 10px 12px;
-            border: 2px solid #e5e7eb;
-            border-radius: 10px;
+            color: #e2e8f0;
             font-size: 0.95rem;
             transition: all 0.3s;
-            background: white;
         }
 
-        .input-field:focus {
+        select:focus,
+        input:focus {
             outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+            border-color: #60a5fa;
+            box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.2);
         }
 
-        /* Botones */
         .btn {
-            padding: 10px 16px;
+            width: 100%;
+            padding: 12px;
             border: none;
             border-radius: 10px;
             font-weight: 600;
             cursor: pointer;
+            color: white;
+            margin-top: 8px;
             transition: all 0.3s;
-            font-size: 0.9rem;
-            display: inline-flex;
+            font-size: 0.95rem;
+            display: flex;
             align-items: center;
             justify-content: center;
-            gap: 6px;
+            gap: 8px;
+            flex-shrink: 0;
         }
 
         .btn:hover {
             transform: translateY(-2px);
-            box-shadow: 0 8px 12px rgba(0, 0, 0, 0.15);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            opacity: 0.9;
         }
 
-        .btn-primary {
-            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-            color: white;
-            width: 100%;
-            margin-bottom: 8px;
-            padding: 12px;
-            font-size: 0.95rem;
-            flex-shrink: 0;
+        .btn-insert {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
         }
 
-        .btn-success {
-            background: linear-gradient(135deg, var(--secondary) 0%, #059669 100%);
-            color: white;
-            flex: 1;
+        .btn-clear {
+            background: linear-gradient(135deg, #6b7280, #4b5563);
         }
 
-        .btn-danger {
-            background: linear-gradient(135deg, var(--danger) 0%, #dc2626 100%);
-            color: white;
-            flex: 1;
+        .btn-preorden {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
         }
 
-        .btn-group {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            margin-top: 8px;
-            flex-shrink: 0;
+        .btn-inorden {
+            background: linear-gradient(135deg, #10b981, #059669);
         }
 
-        /* Recorridos */
+        .btn-postorden {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+        }
+
         .recorridos-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px dashed #334155;
             display: none;
-            margin-top: 12px;
-            padding-top: 12px;
-            border-top: 2px dashed #e5e7eb;
             flex-shrink: 0;
         }
 
@@ -270,572 +169,994 @@
         }
 
         .recorridos-title {
-            font-size: 0.8rem;
-            font-weight: 600;
-            color: #6b7280;
-            margin-bottom: 8px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #94a3b8;
+            margin-bottom: 12px;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
         }
 
         .recorridos-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 6px;
+            grid-template-columns: 1fr;
+            gap: 8px;
         }
 
-        .btn-recorrido {
-            padding: 6px 10px;
-            font-size: 0.8rem;
-            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
-            color: white;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: 600;
-            transition: all 0.2s;
-        }
-
-        .btn-recorrido:hover {
-            transform: scale(1.03);
-            box-shadow: 0 4px 6px rgba(139, 92, 246, 0.3);
-        }
-
-        /* Resultado */
-        .resultado-container {
-            margin-top: auto;
-            background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
-            border-radius: 10px;
+        .msg {
+            margin-top: 15px;
             padding: 12px;
-            color: #10b981;
-            font-family: 'Courier New', monospace;
-            font-size: 0.8rem;
-            min-height: 70px;
-            max-height: 120px;
-            overflow-y: auto;
-            border: 1px solid #374151;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            display: none;
+            text-align: center;
+            animation: fadeIn 0.3s;
             flex-shrink: 0;
         }
 
-        /* Visualización */
-        .viz-container {
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .success {
+            background: #064e3b;
+            color: #6ee7b7;
+            border: 1px solid #10b981;
+        }
+
+        .error {
+            background: #7f1d1d;
+            color: #fca5a5;
+            border: 1px solid #ef4444;
+        }
+
+        .visualization-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        #viz {
             flex: 1;
-            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-            border: 2px dashed #cbd5e1;
+            background: #000000;
+            border: 2px solid #334155;
             border-radius: 12px;
-            margin-bottom: 15px;
+            min-height: 0;
             position: relative;
             overflow: hidden;
-            min-height: 0;
         }
 
-        #visualization {
-            width: 100%;
-            height: 100%;
-        }
-
-        /* Métricas */
-        .metrics-section {
-            margin-top: auto;
+        .resultado-recorrido {
+            background: #0f172a;
+            border: 2px solid #334155;
+            border-radius: 12px;
+            padding: 15px;
+            min-height: 60px;
+            max-height: 100px;
+            overflow-y: auto;
             flex-shrink: 0;
         }
 
-        .metrics-title {
-            font-size: 1.1rem;
-            font-weight: 700;
-            color: var(--primary-dark);
-            margin-bottom: 12px;
+        .resultado-recorrido h3 {
+            font-size: 0.9rem;
+            color: #94a3b8;
+            margin-bottom: 8px;
+            text-transform: uppercase;
         }
 
-        .metrics-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
-            gap: 10px;
+        .secuencia-display {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            min-height: 30px;
         }
 
-        .metric-card {
-            background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%);
-            padding: 12px;
-            border-radius: 10px;
-            text-align: center;
-            border: 2px solid #e5e7eb;
+        .seq-badge {
+            background: linear-gradient(135deg, #60a5fa, #3b82f6);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            opacity: 0;
+            transform: scale(0.5);
             transition: all 0.3s;
         }
 
-        .metric-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 10px rgba(0,0,0,0.1);
-            border-color: var(--primary);
+        .seq-badge.show {
+            opacity: 1;
+            transform: scale(1);
         }
 
-        .metric-value {
-            font-size: 1.8rem;
-            font-weight: 800;
-            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+        .resultado-recorrido::-webkit-scrollbar,
+        .panel:first-child::-webkit-scrollbar,
+        .dashboard-viz::-webkit-scrollbar {
+            width: 6px;
         }
 
-        .metric-label {
-            font-size: 0.7rem;
-            color: #6b7280;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-top: 4px;
-            font-weight: 600;
+        .resultado-recorrido::-webkit-scrollbar-track,
+        .panel:first-child::-webkit-scrollbar-track,
+        .dashboard-viz::-webkit-scrollbar-track {
+            background: #0f172a;
+            border-radius: 3px;
         }
 
-        /* Modal Recorridos */
-        .recorrido-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(0,0,0,0.6);
-            z-index: 999;
+        .resultado-recorrido::-webkit-scrollbar-thumb,
+        .panel:first-child::-webkit-scrollbar-thumb,
+        .dashboard-viz::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 3px;
+        }
+
+        .dashboard-container {
             display: none;
-            backdrop-filter: blur(4px);
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            padding: 20px;
+            flex: 1;
+            overflow-y: auto;
         }
 
-        .recorrido-overlay.active {
-            display: block;
+        .dashboard-container.active {
+            display: grid;
         }
 
-        .recorrido-visual {
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background: white;
-            padding: 30px 40px;
-            border-radius: 16px;
-            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
-            z-index: 1000;
-            display: none;
-            text-align: center;
-            min-width: 400px;
-            max-width: 90%;
+        .dashboard-card {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            border-radius: 12px;
+            padding: 20px;
+            border: 2px solid #475569;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
         }
 
-        .recorrido-visual.active {
-            display: block;
-            animation: slideIn 0.3s ease-out;
-        }
-
-        @keyframes slideIn {
-            from {
-                opacity: 0;
-                transform: translate(-50%, -60%);
-            }
-            to {
-                opacity: 1;
-                transform: translate(-50%, -50%);
-            }
-        }
-
-        .recorrido-secuencia {
+        .dashboard-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            color: #f8fafc;
             display: flex;
+            align-items: center;
             gap: 8px;
-            margin-top: 20px;
-            flex-wrap: wrap;
-            justify-content: center;
         }
 
-        .recorrido-item {
-            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-            color: white;
-            padding: 8px 16px;
+        .dashboard-viz {
+            background: #0f172a;
             border-radius: 8px;
-            font-weight: 700;
-            font-size: 1rem;
-            opacity: 0;
-            transform: scale(0.5);
+            padding: 15px;
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            align-items: center;
+            justify-content: flex-start;
+            overflow-y: auto;
         }
 
-        .recorrido-item.show {
-            animation: popIn 0.4s ease-out forwards;
-        }
-
-        @keyframes popIn {
-            to {
-                opacity: 1;
-                transform: scale(1);
-            }
-        }
-
-        .recorrido-close {
-            margin-top: 20px;
-            padding: 8px 24px;
-            background: var(--secondary);
+        .dashboard-item {
+            background: linear-gradient(135deg, #10b981, #059669);
             color: white;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
+            padding: 10px 15px;
+            border-radius: 8px;
             font-weight: 600;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            margin-bottom: 5px;
         }
 
-        /* Responsive */
-        @media (max-width: 1024px) {
-            .app-container {
+        .dashboard-item.lista {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+        }
+
+        .dashboard-item.cola {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+        }
+
+        .dashboard-metrics {
+            margin-top: 10px;
+            padding: 8px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 6px;
+            text-align: center;
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+
+        @media (max-width: 900px) {
+            .container {
                 grid-template-columns: 1fr;
-            }
-            .panel {
                 height: auto;
-                max-height: 500px;
             }
-            .main-header h1 {
+
+            header h1 {
                 font-size: 1.8rem;
             }
         }
+
+        /* === BOTONES DE NAVEGACIÓN DE VIS.JS === */
+        .vis-navigation {
+            bottom: 20px !important;
+            right: 20px !important;
+            z-index: 9999 !important;
+        }
+
+        .vis-navigation div {
+            background: linear-gradient(135deg, #3b82f6, #7a9eea) !important;
+            border: 2px solid #60a5fa !important;
+            border-radius: 50% !important;
+            width: 34px !important;
+            height: 34px !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6) !important;
+            margin: 2px !important;
+        }
+
+        .vis-navigation div:hover {
+            background: linear-gradient(135deg, #60a5fa, #d5dce6) !important;
+            transform: scale(1.1) !important;
+            box-shadow: 0 6px 16px rgba(96, 165, 250, 0.5) !important;
+        }
+
+        /* FORZAR COLOR BLANCO EN LOS ICONOS SVG */
+        .vis-navigation svg,
+        .vis-navigation path,
+        .vis-navigation .vis-up path,
+        .vis-navigation .vis-down path,
+        .vis-navigation .vis-left path,
+        .vis-navigation .vis-right path,
+        .vis-navigation .vis-zoom-in path,
+        .vis-navigation .vis-zoom-out path,
+        .vis-navigation .vis-zoom-extent path {
+            fill: #ffffff !important;
+            stroke: #ffffff !important;
+            stroke-width: 2 !important;
+        }
+
+        /* Asegurar que los iconos sean visibles */
+        .vis-navigation .vis-up,
+        .vis-navigation .vis-down,
+        .vis-navigation .vis-left,
+        .vis-navigation .vis-right,
+        .vis-navigation .vis-zoom-in,
+        .vis-navigation .vis-zoom-out,
+        .vis-navigation .vis-zoom-extent {
+            color: #ffffff !important;
+            background-color: transparent !important;
+        }
+
+        .panel.visualization-panel,
+        .dashboard-container,
+        #hashViz {
+            grid-column: 2;
+            grid-row: 1;
+            width: 100%;
+            height: 100%;
+            display: none;
+        }
+
+        .panel:first-child {
+            grid-column: 1;
+            grid-row: 1;
+        }
+
+        #viz {
+            display: none;
+            /* Oculto por defecto */
+            width: 100%;
+            height: 100%;
+            min-height: 400px;
+            background: #000000;
+            border: 2px solid #334155;
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .panel.visualization-panel {
+            display: none;
+            flex-direction: column;
+            gap: 15px;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .panel.visualization-panel.show-panel {
+            display: flex !important;
+        }
+
+        .panel.visualization-panel.show-panel #viz {
+            display: block !important;
+        }
+
+        .horario-badge {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            margin-left: 8px;
+            font-weight: 600;
+        }
+
+        #hashBuckets > div {
+            min-height: 80px; 
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: visible; 
+        }
+
+        .hash-item {
+            width: 90%;
+            background: #0f172a;
+            padding: 6px 10px;
+            margin: 4px 0;
+            border-radius: 6px;
+            border-left: 3px solid #f59e0b;
+            font-size: 0.85rem;
+            color: #e2e8f0;
+            text-align: left;
+            word-wrap: break-word;
+        }
+
     </style>
 </head>
-<body>
 
-    <header class="main-header">
-        <h1>🎓 Visualizador de Estructuras de Datos</h1>
-        <p>Contexto Educativo: Gestión de Pensum, Prerequisitos y Catálogo Académico</p>
+<body>
+    <header>
+        <h1>PROYECTO FINAL PROGRAMACIÓN III</h1>
+        <p>Visualizador Interactivo de Estructuras de Datos — Contexto Educativo: Gestión de Pensum Académico y Mapa de
+            Prerequisitos</p>
     </header>
 
-    <div class="app-container">
-        <!-- Panel de Control -->
+    <div class="container">
+        <!-- Panel de Controles -->
         <div class="panel">
             <div class="panel-title">⚙️ Panel de Control</div>
-            
-            <div class="panel-content">
-                <div class="control-section">
-                    <label class="control-label">Estructura de Datos:</label>
-                    <select id="estructuraSelect" class="estructura-select">
-                        <option value="lista">📋 Lista Enlazada</option>
-                        <option value="pila">📚 Pila (Stack)</option>
-                        <option value="cola">⏱️ Cola (Queue)</option>
-                        <option value="arbol_binario">🌳 Árbol Binario</option>
+            <div class="control-group">
+                <label>Estructura de Datos:</label>
+                <select id="estructura">
+                    <optgroup label="🌳 Árboles">
+                        <option value="arbol_binario">🌲 Árbol Binario</option>
                         <option value="arbol_avl">⚖️ Árbol AVL</option>
-                        <option value="arbol_b">🌲 Árbol B</option>
-                        <option value="arbol_general">🏛️ Árbol General</option>
-                        <option value="hash">🔑 Tabla Hash</option>
-                        <option value="grafo">🕸️ Grafo (Prerequisitos)</option>
-                    </select>
-                </div>
+                        <option value="arbol_b">📦 Árbol B</option>
+                        <option value="arbol_general">🌳 Árbol General</option>
+                    </optgroup>
+                    <optgroup label="📊 Estructuras Lineales">
+                        <option value="lineales">📋 Lista, Pila y Cola </option>
+                    </optgroup>
+                    <optgroup label="🔍 Otras">
+                        <option value="hash">🗂️ Tabla Hash</option>
+                        <option value="grafo">🕸️ Grafo</option>
+                    </optgroup>
+                </select>
+            </div>
 
-                <div id="contextoInfo" class="contexto-box">
-                    Selecciona una estructura para ver su aplicación académica.
-                </div>
+            <div class="control-group" id="inputGenerico">
+                <label>Valor a Insertar:</label>
+                <input type="text" id="valor" placeholder="Ej: MAT-101">
+            </div>
 
-                <div class="input-group">
-                    <label class="control-label">Valor (Código de Curso/Dato):</label>
-                    <input type="text" id="valorInput" class="input-field" placeholder="Ej: MAT-101">
-                </div>
+            <!-- Inputs para tabla Hash -->
+            <div class="control-group" id="inputHash" style="display: none;">
+                <label>🔑 Clave (Código del Curso):</label>
+                <input type="text" id="claveHash" placeholder="Ej: MAT-101">
 
-                <div class="input-group" id="claveGroup" style="display:none;">
-                    <label class="control-label">Clave (Identificador Único):</label>
-                    <input type="text" id="claveInput" class="input-field" placeholder="Ej: EST-001">
-                </div>
+                <label style="margin-top: 10px;">📦 Valor (Nombre del Curso):</label>
+                <input type="text" id="valorHash" placeholder="Ej: Matemáticas I">
 
-                <button class="btn btn-primary" onclick="insertar()">
-                    <span>➕</span> Insertar Elemento
-                </button>
-                
-                <div class="btn-group">
-                    <button class="btn btn-success" onclick="buscar()">
-                        <span>🔍</span> Buscar
-                    </button>
-                    <button class="btn btn-danger" onclick="eliminar()">
-                        <span>🗑️</span> Eliminar
-                    </button>
-                </div>
+                <!-- ✅ NUEVO: Campo de Horario -->
+                <label style="margin-top: 10px;">🕐 Horario:</label>
+                <input type="text" id="horaHash" placeholder="Ej: 8:00 AM">
+                <small style="color: #64748b; font-size: 0.8rem; display: block; margin-top: 4px;">
+                    Ej: "8:00 AM", "Lunes 10:00", "Mie-Vie 2:00 PM"
+                </small>
+            </div>
 
-                <div id="recorridosGroup" class="recorridos-section">
-                    <div class="recorridos-title">🎬 Recorridos Animados:</div>
-                    <div class="recorridos-grid">
-                        <button class="btn-recorrido" onclick="animarRecorrido('preorden')">Preorden</button>
-                        <button class="btn-recorrido" onclick="animarRecorrido('inorden')">Inorden</button>
-                        <button class="btn-recorrido" onclick="animarRecorrido('postorden')">Postorden</button>
-                        <button class="btn-recorrido" onclick="animarRecorrido('dfs')">DFS</button>
-                        <button class="btn-recorrido" onclick="animarRecorrido('bfs')">BFS</button>
-                    </div>
-                </div>
+            <!-- Inputs para Grafo (Prerequisitos) -->
+            <div class="control-group" id="inputGrafo" style="display: none;">
+                <label>🎓 Curso:</label>
+                <input type="text" id="grafoCurso" placeholder="Ej: PROGRAMACION 1">
 
-                <div class="resultado-container" id="resultado">
-                    💡 Ingresa datos y comienza a interactuar...
+                <label style="margin-top: 10px;">📌 Prerequisito:</label>
+                <input type="text" id="grafoPre" placeholder="Ej: ALGORITMOS">
+                <small style="color: #64748b; font-size: 0.8rem;">
+                    Si no tiene prerequisito, deja este campo vacío.
+                </small>
+            </div>
+
+            <!-- Campo opcional para Árbol General (Padre) -->
+            <div class="control-group" id="inputArbolGeneralPadre" style="display: none;">
+                <label>📌 Nodo Padre (Opcional):</label>
+                <input type="text" id="arbolGeneralPadre" placeholder="Ej: PROGRAMACION">
+                <small style="color: #64748b; font-size: 0.8rem; display: block; margin-top: 4px;">
+                    Déjalo vacío para crear la raíz. Si ya existe una raíz, debes especificar el padre.
+                </small>
+            </div>
+
+            <button class="btn btn-insert" onclick="insertar()">➕ Insertar Elemento</button>
+            <button class="btn btn-clear" onclick="limpiar()">🗑️ Limpiar Estructura</button>
+            <div id="recorridosSection" class="recorridos-section">
+                <div class="recorridos-title">🎬 Recorridos Animados:</div>
+                <div class="recorridos-grid">
+                    <button class="btn btn-preorden" onclick="animar('preorden')"> Preorden</button>
+                    <button class="btn btn-inorden" onclick="animar('inorden')">📈 Inorden</button>
+                    <button class="btn btn-postorden" onclick="animar('postorden')">📉 Postorden</button>
                 </div>
+            </div>
+            <div id="msg" class="msg"></div>
+        </div>
+
+        <!-- Panel de Visualización (ÁRBOLES/GRAFOS) -->
+        <div class="panel visualization-panel" id="vizPanel">
+            <div class="panel-title">👁️ Visualización Gráfica</div>
+            <div id="viz"></div>
+            <div id="recorridoResultSection" class="resultado-recorrido" style="display: none;">
+                <h3 id="recorridoTitulo">Resultado del Recorrido:</h3>
+                <div class="secuencia-display" id="secuenciaDisplay"></div>
             </div>
         </div>
 
-        <!-- Panel de Visualización -->
-        <div class="panel">
-            <div class="panel-title">📊 Visualización Gráfica</div>
-            <div class="viz-container">
-                <div id="visualization"></div>
+        <!-- Dashboard (LISTA/PILA/COLA) -->
+        <div class="dashboard-container" id="dashboardContainer">
+            <div class="dashboard-card">
+                <h3>📝 Lista Enlazada</h3>
+                <div class="dashboard-viz" id="listaViz">
+                    <p style="color: #64748b;">Vacía</p>
+                </div>
+                <div class="dashboard-metrics" id="listaMetrics">Total: 0 elementos</div>
             </div>
-            
-            <div class="metrics-section">
-                <div class="metrics-title">📈 Métricas de Rendimiento</div>
-                <div class="metrics-grid" id="metricsContainer">
-                    <!-- Métricas dinámicas -->
+            <div class="dashboard-card">
+                <h3>📚 Pila (Stack)</h3>
+                <div class="dashboard-viz" id="pilaViz">
+                    <p style="color: #64748b;">Vacía</p>
+                </div>
+                <div class="dashboard-metrics" id="pilaMetrics">Tope: 0 elementos</div>
+            </div>
+            <div class="dashboard-card">
+                <h3>⏱️ Cola (Queue)</h3>
+                <div class="dashboard-viz" id="colaViz">
+                    <p style="color: #64748b;">Vacía</p>
+                </div>
+                <div class="dashboard-metrics" id="colaMetrics">Frente: 0 en espera</div>
+                <!-- NUEVO BOTÓN -->
+                <button class="btn" style="background: linear-gradient(135deg, #10b981, #059669); margin-top: 10px;"
+                    onclick="atenderCola()">✅ Atender Curso (Desencolar)</button>
+
+                <!-- Historial de aprobados -->
+                <div
+                    style="margin-top: 10px; padding: 8px; background: rgba(0,0,0,0.3); border-radius: 6px; font-size: 0.8rem; color: #94a3b8;">
+                    <strong> Aprobados:</strong>
+                    <div id="historialAprobados" style="margin-top: 4px; color: #6ee7b7;">Ninguno aún</div>
                 </div>
             </div>
         </div>
-    </div>
+        <!-- VISUALIZACIÓN TABLA HASH -->
+        <div id="hashViz" style="display:none; padding: 20px; overflow-y: auto;">
+            <div style="text-align: center; margin-bottom: 20px;">
+                <h2 style="color: #f59e0b;">🗂️ Directorio de Cursos (Hash Table)</h2>
+                <p>Cada <strong>Categoría</strong> es un espacio donde se almacenan los cursos según su código.</p>
+            </div>
 
-    <!-- Overlay y Modal para Recorridos -->
-    <div class="recorrido-overlay" id="recorridoOverlay" onclick="cerrarRecorrido()"></div>
-    <div class="recorrido-visual" id="recorridoVisual">
-        <h2 style="color: var(--primary-dark); margin-bottom: 10px;">🎬 Recorrido <span id="recorridoTipo"></span></h2>
-        <p style="color: #6b7280; margin-bottom: 20px;">Secuencia de visita:</p>
-        <div class="recorrido-secuencia" id="recorridoSecuencia"></div>
-        <button class="recorrido-close" onclick="cerrarRecorrido()">Cerrar</button>
+            <!-- Grid de Cubetas -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 15px;"
+                id="hashBuckets">
+            </div>
+        </div>
     </div>
 
     <script>
         let network = null;
         let nodos = new vis.DataSet();
         let aristas = new vis.DataSet();
-        
-        const contextos = {
-            lista: "Gestión de estudiantes inscritos o historial de cambios de horario.",
-            pila: "Historial de navegación (botón atrás) o pila de tareas pendientes.",
-            cola: "Fila de atención en ventanilla o cola de impresión de certificados.",
-            arbol_binario: "Árbol de decisiones para evaluación de conocimientos.",
-            arbol_avl: "Catálogo de cursos ordenado por código con búsqueda O(log n).",
-            arbol_b: "Índice de base de datos para notas y expedientes masivos.",
-            arbol_general: "Jerarquía: Universidad → Facultad → Escuela → Carrera.",
-            hash: "Búsqueda instantánea de expedientes por carnét (O(1)).",
-            grafo: "Mapa de prerequisitos: nodos=cursos, aristas=dependencias."
+        let estructuraActual = 'arbol_binario';
+
+        // === CONFIGURACIÓN CORREGIDA DE VIS.JS ===
+        const visOptions = {
+            nodes: {
+                shape: 'box',
+                font: { size: 14, color: '#ffffff', face: 'Segoe UI' },
+                color: {
+                    background: '#3b82f6',
+                    border: '#2563eb',
+                    highlight: { background: '#f59e0b', border: '#d97706' }
+                },
+                margin: 10,
+                borderWidth: 2,
+                borderRadius: 6
+            },
+            edges: {
+                color: { color: '#64748b', highlight: '#60a5fa' },
+                width: 2,
+                arrows: { to: { enabled: true, scaleFactor: 0.5 } },
+                smooth: { type: 'cubicBezier', roundness: 0.4 }
+            },
+            layout: {
+                hierarchical: {
+                    enabled: true,
+                    direction: 'UD',
+                    sortMethod: 'directed',
+                    levelSeparation: 200,
+                    nodeSpacing: 200,
+                    parentCentralization: true,
+                    blockShifting: true,
+                    edgeMinimization: true,
+                    shakeTowards: 'leaves'
+                }
+            },
+            physics: {
+                enabled: false
+            },
+            height: '100%',
+            width: '100%',
+            interaction: {
+                hover: true,
+                tooltipDelay: 200,
+                zoomView: true,
+                dragView: true,
+                navigationButtons: false,
+                keyboard: { enabled: true }
+            }
         };
 
-        document.addEventListener('DOMContentLoaded', () => {
-            initVis();
-            actualizarContexto();
-            obtenerDatos();
+        window.onload = function () {
+            var container = document.getElementById('viz');
+            network = new vis.Network(container, { nodes: nodos, edges: aristas }, visOptions);
+            estructuraActual = document.getElementById('estructura').value;
+            cargarDatos();
+            actualizarInterfaz();
+        };
+
+        document.getElementById('estructura').addEventListener('change', function () {
+            estructuraActual = this.value;
+            console.log("🔄 Estructura cambiada a:", estructuraActual);
+            nodos.clear(); aristas.clear();
+            limpiarResultado();
+            actualizarInterfaz();
+            cargarDatos();
         });
 
-        document.getElementById('estructuraSelect').addEventListener('change', () => {
-            actualizarContexto();
-            obtenerDatos();
-            document.getElementById('valorInput').value = '';
-            document.getElementById('claveInput').value = '';
-        });
+        // === FUNCIÓN PARA ACTUALIZAR LA INTERFAZ ===
+        function actualizarInterfaz() {
+            const esArbol = ['arbol_binario', 'arbol_avl', 'arbol_b'].includes(estructuraActual);
+            const esArbolGeneral = estructuraActual === 'arbol_general';
+            const esLineal = estructuraActual === 'lineales';
+            const esHash = estructuraActual === 'hash';
+            const esGrafo = estructuraActual === 'grafo';
 
-        function actualizarContexto() {
-            const tipo = document.getElementById('estructuraSelect').value;
-            document.getElementById('contextoInfo').textContent = contextos[tipo] || "";
-            
-            document.getElementById('claveGroup').style.display = (tipo === 'hash') ? 'block' : 'none';
-            
-            const esArbol = ['arbol_binario', 'arbol_avl', 'arbol_b', 'arbol_general'].includes(tipo);
-            const esGrafo = tipo === 'grafo';
-            document.getElementById('recorridosGroup').classList.toggle('active', esArbol || esGrafo);
-        }
+            // Inputs
+            const inputGenerico = document.getElementById('inputGenerico');
+            const inputHash = document.getElementById('inputHash');
+            const inputGrafo = document.getElementById('inputGrafo');
+            const inputArbolGeneralPadre = document.getElementById('inputArbolGeneralPadre');
 
-        async function apiCall(operacion, datos = null, metodo = 'GET') {
-            const tipo = document.getElementById('estructuraSelect').value;
-            const url = `/api/${tipo}/${operacion}`;
-            
-            try {
-                const opts = { method: metodo, headers: { 'Content-Type': 'application/json' } };
-                if (datos) opts.body = JSON.stringify(datos);
-                
-                const res = await fetch(url, opts);
-                return await res.json();
-            } catch (err) {
-                return { error: "Error de conexión." };
+            if (inputGenerico) inputGenerico.style.display = (esHash || esGrafo) ? 'none' : 'block';
+            if (inputHash) inputHash.style.display = esHash ? 'block' : 'none';
+            if (inputGrafo) inputGrafo.style.display = esGrafo ? 'block' : 'none';
+            if (inputArbolGeneralPadre) inputArbolGeneralPadre.style.display = esArbolGeneral ? 'block' : 'none';
+
+            // Recorridos
+            const recorridosSection = document.getElementById('recorridosSection');
+            const recorridoResultSection = document.getElementById('recorridoResultSection');
+
+            if (recorridosSection) recorridosSection.classList.toggle('active', esArbol || esArbolGeneral);
+            if (recorridoResultSection) recorridoResultSection.style.display = (esArbol || esArbolGeneral) ? 'block' : 'none';
+
+            // Paneles
+            const dashboard = document.getElementById('dashboardContainer');
+            const hashViz = document.getElementById('hashViz');
+            const vizPanel = document.querySelector('.panel.visualization-panel');
+
+            // 🚨 Ocultar todo primero
+            if (dashboard) {
+                dashboard.style.display = 'none';
+                dashboard.classList.remove('active');
             }
-        }
-
-        async function insertar() {
-            const val = document.getElementById('valorInput').value.trim();
-            const clave = document.getElementById('claveInput').value.trim();
-            
-            if (!val) {
-                log("⚠️ Ingresa un valor.");
-                return;
+            if (vizPanel) {
+                vizPanel.style.display = 'none';
+                vizPanel.classList.remove('show-panel'); // ← IMPORTANTE
+            }
+            if (hashViz) {
+                hashViz.style.display = 'none';
             }
 
-            let data = {};
-            const tipo = document.getElementById('estructuraSelect').value;
+            // Mostrar solo el correcto
+            if (esLineal) {
+                if (dashboard) {
+                    dashboard.classList.add('active');
+                    dashboard.style.display = 'grid';
+                }
+            } else if (esHash) {
+                if (hashViz) hashViz.style.display = 'block';
+            } else {
+                // Árboles y Grafos
+                if (vizPanel) {
+                    vizPanel.classList.add('show-panel'); // ← IMPORTANTE
+                    vizPanel.style.display = 'flex';
+                }
+            }
 
-            if (tipo === 'hash') data = { clave: clave || val, valor: val };
-            else if (tipo === 'grafo') {
-                const dest = prompt("Nodo destino (vacío = nodo simple):");
-                data = dest ? { origen: val, destino: dest } : { nodo: val };
-            } else if (tipo === 'arbol_general') {
-                const padre = prompt("Padre (vacío = raíz):");
-                data = padre ? { padre, hijo: val } : { valor: val };
-            } else data = { valor: val };
-
-            const res = await apiCall('insertar', data, 'POST');
-            log(res.error ? `❌ ${res.error}` : `✅ Insertado: ${val}`);
-            
-            document.getElementById('valorInput').value = '';
-            document.getElementById('claveInput').value = '';
-            obtenerDatos();
+            // Placeholder
+            const valorInput = document.getElementById('valor');
+            if (valorInput) valorInput.placeholder = (esArbol || esArbolGeneral) ? "Ej: 50" : "Ej: MAT-101";
         }
 
-        async function buscar() {
-            const val = document.getElementById('valorInput').value.trim();
-            if (!val) { log("⚠️ Ingresa un valor."); return; }
-            
-            const data = document.getElementById('estructuraSelect').value === 'hash' 
-                ? { clave: document.getElementById('claveInput').value.trim() || val } 
-                : { valor: val };
-                
-            const res = await apiCall('buscar', data, 'POST');
-            log(`🔍 ${JSON.stringify(res, null, 2)}`);
+        // === FUNCIÓN PARA MOSTRAR/OCULTAR VISTA DE HASH ===
+        function verificarVistaHash() {
+            const esHash = estructuraActual === 'hash';
+            document.getElementById('hashViz').style.display = esHash ? 'block' : 'none';
+            document.getElementById('vizPanel').style.display = esHash ? 'none' : 'flex';
+            document.getElementById('dashboardContainer').classList.remove('active');
         }
 
-        async function eliminar() {
-            const val = document.getElementById('valorInput').value.trim();
-            if (!val) { log("⚠️ Ingresa un valor."); return; }
+        // === FUNCIÓN PARA RENDERIZAR VISTA DE HASH ===
+        function renderizarHash(data) {
+            const contenedor = document.getElementById('hashBuckets');
+            contenedor.innerHTML = '';
 
-            const data = document.getElementById('estructuraSelect').value === 'hash' 
-                ? { clave: document.getElementById('claveInput').value.trim() || val } 
-                : { valor: val };
-                
-            const res = await apiCall('eliminar', data, 'POST');
-            log(`🗑️ ${JSON.stringify(res, null, 2)}`);
-            
-            document.getElementById('valorInput').value = '';
-            document.getElementById('claveInput').value = '';
-            obtenerDatos();
-        }
+            if (!data.buckets) return;
 
-        async function animarRecorrido(tipo) {
-            const res = await apiCall(tipo === 'dfs' || tipo === 'bfs' ? 'obtener' : 'recorridos');
-            if (res.error) { log(`❌ ${res.error}`); return; }
-
-            let secuencia = [];
-            if (res.preorden && tipo === 'preorden') secuencia = res.preorden;
-            else if (res.inorden && tipo === 'inorden') secuencia = res.inorden;
-            else if (res.postorden && tipo === 'postorden') secuencia = res.postorden;
-            else if (res.nodos) secuencia = res.nodos;
-
-            mostrarRecorridoVisual(tipo, secuencia);
-            animarNodos(secuencia);
-        }
-
-        function mostrarRecorridoVisual(tipo, secuencia) {
-            document.getElementById('recorridoOverlay').classList.add('active');
-            document.getElementById('recorridoVisual').classList.add('active');
-            document.getElementById('recorridoTipo').textContent = tipo.toUpperCase();
-            
-            const secuenciaDiv = document.getElementById('recorridoSecuencia');
-            secuenciaDiv.innerHTML = '';
-            
-            secuencia.forEach((item, index) => {
+            data.buckets.forEach(bucket => {
                 const div = document.createElement('div');
-                div.className = 'recorrido-item';
-                div.textContent = item;
-                div.style.animationDelay = `${index * 0.15}s`;
-                secuenciaDiv.appendChild(div);
-                setTimeout(() => div.classList.add('show'), 100 + (index * 150));
+                div.style.background = '#1e293b';
+                div.style.border = '2px solid #475569';
+                div.style.borderRadius = '12px';
+                div.style.padding = '12px';
+                div.style.textAlign = 'center';
+                div.style.boxShadow = '0 4px 6px rgba(0,0,0,0.3)';
+                div.style.minHeight = '80px'; 
+
+                let html = `<div style="font-weight:bold; color:#f59e0b; margin-bottom:8px; font-size: 0.9rem;">Índice #${bucket.indice}</div>`;
+
+                if (bucket.cursos.length === 0) {
+                    html += '<div style="color:#64748b; font-size:0.8rem;">Vacío</div>';
+                } else {
+                    bucket.cursos.forEach(curso => {
+                        let nombre = curso;
+                        let horarioTexto = '';
+                        
+                        if (typeof curso === 'object' && curso.clave) {
+                            nombre = `<strong style="color:#f8fafc">${curso.clave}</strong>: ${curso.valor}`;
+                            if (curso.horario) {
+  
+                                horarioTexto = `<div style="margin-top:4px; font-size:0.75rem; background:#f59e0b; color:white; display:inline-block; padding:2px 8px; border-radius:10px;">🕐 ${curso.horario}</div>`;
+                            }
+                        }
+
+                        html += `<div style="background:#0f172a; padding:6px 10px; margin:4px 0; border-radius:8px; border:1px solid #334155;">
+                                    ${nombre}
+                                    ${horarioTexto}
+                                 </div>`;
+                    });
+                }
+
+                div.innerHTML = html;
+                contenedor.appendChild(div);
             });
         }
 
-        function cerrarRecorrido() {
-            document.getElementById('recorridoOverlay').classList.remove('active');
-            document.getElementById('recorridoVisual').classList.remove('active');
+        async function api(operacion, datos = null) {
+            try {
+                //  Usamos la URL completa absoluta
+                const url = 'http://127.0.0.1:5000/api/' + estructuraActual + '/' + operacion;
+                const opts = {
+                    method: datos ? 'POST' : 'GET',
+                    headers: { 'Content-Type': 'application/json' }
+                };
+                if (datos) opts.body = JSON.stringify(datos);
+
+                const response = await fetch(url, opts);
+                return await response.json();
+            } catch (e) {
+                console.error("Error en api:", e);
+                return { error: e.message };
+            }
         }
 
+        async function apiLineal(estructura, operacion, datos = null) {
+            try {
+                // Usamos la URL completa absoluta
+                const url = 'http://127.0.0.1:5000/api/' + estructura + '/' + operacion;
+                const opts = {
+                    method: datos ? 'POST' : 'GET',
+                    headers: { 'Content-Type': 'application/json' }
+                };
+                if (datos) opts.body = JSON.stringify(datos);
+
+                const response = await fetch(url, opts);
+                return await response.json();
+            } catch (e) {
+                console.error("Error en apiLineal:", e);
+                return { error: e.message };
+            }
+        }
+
+        function mostrarMsg(texto, tipo) {
+            const m = document.getElementById('msg');
+            m.textContent = texto; m.className = 'msg ' + tipo; m.style.display = 'block';
+            setTimeout(() => m.style.display = 'none', 3000);
+        }
+
+        // === FUNCIÓN PARA INSERTAR ===
+        async function insertar() {
+            console.log("📤 Insertando en:", estructuraActual);
+
+            // Tabla Hash
+            if (estructuraActual === 'hash') {
+                const clave = document.getElementById('claveHash').value.trim();
+                const valor = document.getElementById('valorHash').value.trim();
+                const horario = document.getElementById('horaHash').value.trim(); // ← Nuevo
+
+                if (!clave || !valor || !horario) {
+                    return mostrarMsg('⚠️ Ingresa Clave, Valor y Horario', 'error');
+                }
+
+                const res = await api('insertar', {
+                    clave: clave,
+                    valor: valor,
+                    horario: horario
+                });
+
+                if (res.error) mostrarMsg('❌ ' + res.error, 'error');
+                else mostrarMsg(`✅ Insertado: ${clave} → ${valor} (${horario})`, 'success');
+
+                document.getElementById('claveHash').value = '';
+                document.getElementById('valorHash').value = '';
+                document.getElementById('horaHash').value = '';
+            }
+
+            // Grafo
+            else if (estructuraActual === 'grafo') {
+                const curso = document.getElementById('grafoCurso').value.trim();
+                const pre = document.getElementById('grafoPre').value.trim();
+                if (!curso) return mostrarMsg('Ingresa al menos el Curso', 'error');
+
+                const res = await api('insertar', { origen: curso, destino: pre });
+                if (res.error) mostrarMsg('❌ ' + res.error, 'error');
+                else {
+                    const msg = pre ? `✅ Conexión: ${pre} ➡️ ${curso}` : `✅ Curso: ${curso}`;
+                    mostrarMsg(msg, 'success');
+                }
+
+                document.getElementById('grafoCurso').value = '';
+                document.getElementById('grafoPre').value = '';
+
+            }
+            // Árbol General (CON CAMPO PADRE)
+            else if (estructuraActual === 'arbol_general') {
+                const valor = document.getElementById('valor').value.trim();
+                const padre = document.getElementById('arbolGeneralPadre').value.trim();
+
+                if (!valor) return mostrarMsg('Ingresa un valor', 'error');
+
+                const datos = { valor: valor };
+                if (padre) datos.padre = padre;  // Solo envía padre si no está vacío
+
+                const res = await api('insertar', datos);
+                if (res.error) mostrarMsg('❌ ' + res.error, 'error');
+                else {
+                    const msg = padre ? `✅ Agregado ${valor} como hijo de ${padre}` : `✅ Raíz creada: ${valor}`;
+                    mostrarMsg(msg, 'success');
+                }
+
+                document.getElementById('valor').value = '';
+                document.getElementById('arbolGeneralPadre').value = '';
+
+            }
+            // Lineales y otros árboles
+            else {
+                const val = document.getElementById('valor').value.trim();
+                if (!val) return mostrarMsg('Ingresa un valor', 'error');
+
+                if (estructuraActual === 'lineales') {
+                    await apiLineal('lista', 'insertar', { valor: val });
+                    await apiLineal('pila', 'insertar', { valor: val });
+                    await apiLineal('cola', 'insertar', { valor: val });
+                    mostrarMsg('✅ Insertado: ' + val, 'success');
+                } else {
+                    const res = await api('insertar', { valor: val });
+                    if (res.error) mostrarMsg('❌ ' + res.error, 'error');
+                    else mostrarMsg('✅ Insertado: ' + val, 'success');
+                }
+                document.getElementById('valor').value = '';
+            }
+
+            // Actualizar la vista siempre al final
+            console.log("🔄 Llamando a cargarDatos()...");
+            cargarDatos();
+        }
+        // === FUNCIÓN PARA ATENDER LA COLA ===
+        async function atenderCola() {
+
+            const res = await apiLineal('cola', 'eliminar');
+            if (res.error) return mostrarMsg('❌ ' + res.error, 'error');
+
+            const valor_removido = res.resultado;
+            if (!valor_removido) return mostrarMsg('⚠️ La cola está vacía', 'error');
+
+
+            const hist = document.getElementById('historialAprobados');
+            hist.innerHTML = (hist.innerHTML === 'Ninguno aún' ? '' : hist.innerHTML) +
+                `<span style="margin-right:6px; background:#064e3b; padding:2px 6px; border-radius:4px;">${valor_removido}</span>`;
+
+            mostrarMsg(`✅ Curso "${valor_removido}" aprobado y removido`, 'success');
+            cargarDatos(); // Actualiza la visualización
+        }
+
+        // === FUNCIÓN PARA LIMPIAR ===
+        async function limpiar() {
+            const esLineal = estructuraActual === 'lineales';
+
+            if (esLineal) {
+                await apiLineal('lista', 'limpiar');
+                await apiLineal('pila', 'limpiar');
+                await apiLineal('cola', 'limpiar');
+                mostrarMsg('🗑️ Estructuras lineales limpiadas', 'success');
+            } else {
+                await api('limpiar');
+                mostrarMsg('🗑️ Estructura limpiada', 'success');
+            }
+            nodos.clear(); aristas.clear();
+            limpiarResultado();
+            cargarDatos();
+        }
+
+        // === FUNCIÓN PARA CARGAR DATOS ===
+        async function cargarDatos() {
+            verificarVistaHash();
+
+            if (estructuraActual === 'hash') {
+                const data = await api('obtener');
+                renderizarHash(data);
+                return;
+            }
+
+            const esLineal = estructuraActual === 'lineales';
+
+            if (esLineal) {
+                const dataLista = await apiLineal('lista', 'obtener');
+                const dataPila = await apiLineal('pila', 'obtener');
+                const dataCola = await apiLineal('cola', 'obtener');
+                actualizarDashboard({ lista: dataLista, pila: dataPila, cola: dataCola });
+            } else {
+                nodos.clear(); aristas.clear();
+                const data = await api('obtener');
+
+                if (data.nodos && data.nodos.length > 0) {
+                    data.nodos.forEach(n => nodos.add(n));
+                    if (data.aristas) data.aristas.forEach(e => aristas.add(e));
+                }
+                setTimeout(() => network.fit({ animation: { duration: 500 } }), 100);
+            }
+        }
+
+        // === FUNCIÓN PARA ANIMAR ===
+        async function animar(tipo) {
+            const res = await api('recorridos');
+            if (res.error) { mostrarMsg('❌ ' + res.error, 'error'); return; }
+            const sec = res[tipo] || [];
+            if (!sec.length) { mostrarMsg('⚠️ Vacía', 'error'); return; }
+
+            mostrarResultadoPersistente(tipo, sec);
+            animarNodos(sec);
+        }
+
+        // === FUNCIÓN PARA MOSTRAR RESULTADO PERSISTENTE ===
+        function mostrarResultadoPersistente(tipo, secuencia) {
+            const esArbol = ['arbol_binario', 'arbol_avl', 'arbol_b', 'arbol_general'].includes(estructuraActual);
+
+            if (!esArbol) return;
+
+            document.getElementById('recorridoTitulo').textContent = '🎬 ' + tipo.toUpperCase() + ':';
+            const display = document.getElementById('secuenciaDisplay');
+            display.innerHTML = '';
+
+            secuencia.forEach((item, index) => {
+                const b = document.createElement('div');
+                b.className = 'seq-badge';
+                b.textContent = item;
+                display.appendChild(b);
+                setTimeout(() => b.classList.add('show'), index * 150);
+            });
+        }
+
+        // === FUNCIÓN PARA LIMPIAR RESULTADO ===
+        function limpiarResultado() {
+            document.getElementById('recorridoTitulo').textContent = 'Resultado del Recorrido:';
+            document.getElementById('secuenciaDisplay').innerHTML = '';
+        }
+
+        // === FUNCIÓN PARA ANIMAR NODOS ===
         function animarNodos(secuencia) {
             let i = 0;
-            const intervalo = setInterval(() => {
-                if (i >= secuencia.length) { clearInterval(intervalo); restaurarColores(); return; }
-                resaltarNodo(secuencia[i]);
+            const int = setInterval(() => {
+                if (i >= secuencia.length) { clearInterval(int); restaurarColores(); return; }
+                const n = nodos.get().find(x => x.label === String(secuencia[i]));
+                if (n) { nodos.update({ id: n.id, color: { background: '#f59e0b' } }); setTimeout(() => nodos.update({ id: n.id, color: { background: '#3b82f6' } }), 800); }
                 i++;
             }, 1000);
         }
 
-        function initVis() {
-            const container = document.getElementById('visualization');
-            const options = {
-                nodes: {
-                    shape: 'box',
-                    font: { size: 13, color: '#ffffff' },
-                    color: { background: '#6366f1', border: '#4f46e5', highlight: { background: '#f59e0b' } },
-                    margin: 10,
-                    borderRadius: 6
-                },
-                edges: {
-                    color: { color: '#94a3b8', highlight: '#f59e0b' },
-                    width: 2,
-                    arrows: { to: { enabled: true, scaleFactor: 0.5 } }
-                },
-                layout: {
-                    hierarchical: {
-                        enabled: true,
-                        direction: 'UD',
-                        levelSeparation: 150,
-                        nodeSpacing: 120
-                    }
-                },
-                physics: false,
-                height: '100%',
-                width: '100%'
-            };
-            network = new vis.Network(container, { nodes: nodos, edges: aristas }, options);
-        }
+        // === FUNCIÓN PARA RESTAURAR COLORES ===
+        function restaurarColores() { nodos.get().forEach(n => nodos.update({ id: n.id, color: { background: '#3b82f6' } })); }
 
-        async function obtenerDatos() {
-            const tipo = document.getElementById('estructuraSelect').value;
-            const data = await apiCall('obtener');
-            
-            nodos.clear(); aristas.clear();
+        // === FUNCIÓN PARA ACTUALIZAR EL DASHBOARD ===
+        function actualizarDashboard(data) {
+            // === LISTA ===
+            const listaViz = document.getElementById('listaViz');
+            const listaMet = document.getElementById('listaMetrics');
 
-            if (tipo === 'grafo' && data.nodos) {
-                data.nodos.forEach(n => nodos.add({ id: n, label: n, color: { background: '#10b981' } }));
-                data.aristas.forEach(([u, v]) => aristas.add({ from: u, to: v }));
-            } else if (Array.isArray(data)) {
-                data.forEach((v, i) => nodos.add({ id: i, label: v, color: { background: '#10b981' } }));
-                for (let i = 0; i < data.length - 1; i++) aristas.add({ from: i, to: i + 1 });
-            } else if (data.claves !== undefined) {
-                procesarArbolB(data);
+            let listaData = [];
+            if (Array.isArray(data.lista)) {
+                listaData = data.lista;
+            } else if (data.lista && data.lista.nodos && Array.isArray(data.lista.nodos)) {
+                listaData = data.lista.nodos;
+            } else if (data.lista && Array.isArray(data.lista.claves)) {
+                listaData = data.lista.claves;
+            }
+
+            if (listaData.length === 0) {
+                listaViz.innerHTML = '<p style="color:#64748b">Vacía</p>';
+                listaMet.textContent = 'Total: 0 elementos';
             } else {
-                nodos.add({ id: 0, label: "Vacío", color: { background: '#9ca3af' } });
+                let html = '';
+                listaData.forEach((item, index) => {
+
+                    const valor = typeof item === 'object' ? (item.dato || item.label || item.valor || JSON.stringify(item)) : String(item);
+                    const arrow = index < listaData.length - 1 ? ' →' : ' NULL';
+                    html += `<div class="dashboard-item lista">${valor}${arrow}</div>`;
+                });
+                listaViz.innerHTML = html;
+                listaMet.textContent = `Total: ${listaData.length} elementos`;
             }
-            
-            obtenerMetricas();
-            setTimeout(() => network?.fit({ animation: { duration: 300 } }), 100);
-        }
 
-        function procesarArbolB(nodo, parentId = null, idCounter = { val: 0 }) {
-            const myId = idCounter.val++;
-            nodos.add({ id: myId, label: nodo.claves.join(', '), color: { background: '#f59e0b' } });
-            if (parentId !== null) aristas.add({ from: parentId, to: myId });
-            if (nodo.hijos) nodo.hijos.forEach(h => procesarArbolB(h, myId, idCounter));
-        }
+            // === PILA ===
+            const pilaViz = document.getElementById('pilaViz');
+            const pilaMet = document.getElementById('pilaMetrics');
 
-        async function obtenerMetricas() {
-            const metrics = await apiCall('metricas');
-            const container = document.getElementById('metricsContainer');
-            container.innerHTML = '';
-            
-            if (metrics.error || !Object.keys(metrics).length) {
-                container.innerHTML = '<div class="metric-card"><div class="metric-label">Sin datos</div></div>';
-                return;
+            if (!data.pila || data.pila.length === 0) {
+                pilaViz.innerHTML = '<p style="color:#64748b">Vacía</p>';
+                pilaMet.textContent = 'Tope: 0 elementos';
+            } else {
+                let html = '';
+                [...data.pila].reverse().forEach((item) => {
+
+                    const valor = typeof item === 'object' ? (item.dato || item.label || item.valor || JSON.stringify(item)) : String(item);
+                    html += `<div class="dashboard-item">▲ ${valor}</div>`;
+                });
+                pilaViz.innerHTML = html;
+                pilaMet.textContent = `Tope: ${data.pila.length} elementos`;
             }
-            
-            for (const [key, val] of Object.entries(metrics)) {
-                container.innerHTML += `
-                    <div class="metric-card">
-                        <div class="metric-value">${val}</div>
-                        <div class="metric-label">${key.replace(/_/g, ' ')}</div>
-                    </div>`;
+
+            // === COLA ===
+            const colaViz = document.getElementById('colaViz');
+            const colaMet = document.getElementById('colaMetrics');
+
+            if (!data.cola || data.cola.length === 0) {
+                colaViz.innerHTML = '<p style="color:#64748b">Vacía</p>';
+                colaMet.textContent = 'Frente: 0 en espera';
+            } else {
+                let html = '<div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:center;">';
+                data.cola.forEach((item, index) => {
+
+                    const valor = typeof item === 'object' ? (item.dato || item.label || item.valor || JSON.stringify(item)) : String(item);
+                    const isLast = index === data.cola.length - 1;
+                    const icon = isLast ? '🏁' : '→';
+                    html += `<div class="dashboard-item cola">${valor} ${icon}</div>`;
+                });
+                html += '</div>';
+                colaViz.innerHTML = html;
+                colaMet.textContent = `Frente: ${data.cola.length} en espera`;
             }
         }
 
-        function log(msg) { document.getElementById('resultado').textContent = msg; }
-        
-        function resaltarNodo(label) {
-            const node = nodos.get().find(n => n.label == label);
-            if (node) nodos.update({ id: node.id, color: { background: '#f59e0b' } });
-        }
-
-        function restaurarColores() {
-            nodos.get().forEach(n => {
-                nodos.update({ id: n.id, color: { background: '#6366f1' } });
-            });
-        }
     </script>
 </body>
+
 </html>

@@ -76,3 +76,67 @@ class ArbolGeneral:
         for hijo in nodo.hijos:
             total += self._contar_nodos(hijo)
         return total
+    
+    def obtener_estructura_grafica(self):
+        nodos = []
+        aristas = []
+        
+        def recorrer(nodo):
+            if not nodo:
+                return
+            
+            try:
+                id_actual = str(nodo.valor)
+                
+                nodos.append({
+                    "id": id_actual,
+                    "label": id_actual,
+                    "color": {"background": "#10b981", "border": "#059669"}
+                })
+                
+                if hasattr(nodo, 'hijos') and nodo.hijos:
+                    for hijo in nodo.hijos:
+                        if hijo:  # Verificar que el hijo no sea None
+                            id_hijo = str(hijo.valor)
+                            aristas.append({
+                                "from": id_actual,
+                                "to": id_hijo,
+                                "arrows": "to",
+                                "color": {"color": "#94a3b8"}
+                            })
+                            recorrer(hijo)
+            except Exception as e:
+                print(f"Error en recorrer: {e}")
+                return
+        
+        if self.raiz:
+            recorrer(self.raiz)
+            
+        return {"nodos": nodos, "aristas": aristas}
+    
+    def preorden(self, nodo=None):
+        if nodo is None: nodo = self.raiz
+        if not nodo: return []
+        res = [nodo.valor]
+        for h in nodo.hijos:
+            res.extend(self.preorden(h))
+        return res
+
+    def postorden(self, nodo=None):
+        if nodo is None: nodo = self.raiz
+        if not nodo: return []
+        res = []
+        for h in nodo.hijos:
+            res.extend(self.postorden(h))
+        res.append(nodo.valor)
+        return res
+
+    def inorden(self, nodo=None):
+        if nodo is None: nodo = self.raiz
+        if not nodo: return []
+        if not nodo.hijos: return [nodo.valor]
+        res = self.inorden(nodo.hijos[0])
+        res.append(nodo.valor)
+        for h in nodo.hijos[1:]:
+            res.extend(self.inorden(h))
+        return res

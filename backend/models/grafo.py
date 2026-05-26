@@ -12,11 +12,10 @@ class Grafo:
         if destino not in self.adj:
             self.agregar_nodo(destino)
         
-        # Grafo no dirigido: conexión en ambos sentidos
+        # Grafo DIRIGIDO: (origen → destino)
+     
         if destino not in self.adj[origen]:
             self.adj[origen].append(destino)
-        if origen not in self.adj[destino]:
-            self.adj[destino].append(origen)
     
     def dfs(self, inicio):
         visitados = []
@@ -55,10 +54,44 @@ class Grafo:
     
     def obtener_metricas(self):
         total_nodos = len(self.adj)
-        # Dividir entre 2 porque el grafo es no dirigido y cada arista se cuenta dos veces
-        total_aristas = sum(len(vecinos) for vecinos in self.adj.values()) // 2
+        # Contar aristas (grafo dirigido: no dividimos entre 2)
+        total_aristas = sum(len(vecinos) for vecinos in self.adj.values())
         
         return {
             "total_nodos": total_nodos,
             "total_aristas": total_aristas
         }
+
+    # Para visualización con Vis.js
+    def obtener_estructura_grafica(self):
+        """Retorna nodos y aristas en formato compatible con Vis.js"""
+        nodos = []
+        aristas = []
+        
+        # Crear nodos con estilo
+        for nodo in self.adj.keys():
+            nodos.append({
+                'id': str(nodo),
+                'label': str(nodo),
+                'color': {
+                    'background': '#3b82f6',
+                    'border': '#2563eb',
+                    'highlight': { 'background': '#f59e0b', 'border': '#d97706' }
+                },
+                'font': { 'size': 14, 'color': '#ffffff' }
+            })
+        
+        # Crear aristas DIRIGIDAS con flechas
+        for origen, destinos in self.adj.items():
+            for destino in destinos:
+                # Evitar duplicados
+                if not any(e['from'] == str(origen) and e['to'] == str(destino) for e in aristas):
+                    aristas.append({
+                        'from': str(origen),
+                        'to': str(destino),
+                        'arrows': 'to',  # ← Flecha hacia el destino
+                        'color': { 'color': '#64748b', 'highlight': '#60a5fa' },
+                        'width': 2
+                    })
+        
+        return { 'nodos': nodos, 'aristas': aristas }

@@ -38,3 +38,12 @@ class Pila:
             "tamaño": self.tamaño,
             "vacia": self.tamaño == 0
         }
+    
+    # Alias para el frontend
+    def insertar(self, dato):
+        self.apilar(dato)
+    
+    # Método para limpiar
+    def limpiar(self):
+        self.tope = None
+        self.tamaño = 0

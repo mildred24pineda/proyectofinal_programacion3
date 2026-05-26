@@ -11,7 +11,7 @@ class Cola:
     
     def encolar(self, dato):
         nuevo_nodo = NodoCola(dato)
-        if self.esta_vacia():
+        if self.frente is None:
             self.frente = nuevo_nodo
             self.final = nuevo_nodo
         else:
@@ -20,7 +20,7 @@ class Cola:
         self.tamaño += 1
     
     def desencolar(self):
-        if self.esta_vacia():
+        if self.frente is None:
             return None
         dato = self.frente.dato
         self.frente = self.frente.siguiente
@@ -30,7 +30,7 @@ class Cola:
         return dato
     
     def ver_frente(self):
-        return self.frente.dato if not self.esta_vacia() else None
+        return self.frente.dato if self.frente else None
     
     def obtener_todos(self):
         elementos = []
@@ -48,3 +48,13 @@ class Cola:
             "tamaño": self.tamaño,
             "vacia": self.esta_vacia()
         }
+    
+    # Alias para el frontend
+    def insertar(self, dato):
+        self.encolar(dato)
+    
+    # Método para limpiar
+    def limpiar(self):
+        self.frente = None
+        self.final = None
+        self.tamaño = 0
