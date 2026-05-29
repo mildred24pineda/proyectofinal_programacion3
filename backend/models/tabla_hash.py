@@ -28,7 +28,7 @@ class TablaHash:
             
             if actual.clave == clave:
                 actual.valor = valor
-                actual.horario = horario  # ← Actualiza también el horario
+                actual.horario = horario  
             else:
                 actual.siguiente = nuevo_nodo
                 self.tamaño += 1

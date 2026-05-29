@@ -618,6 +618,8 @@
                     <p style="color: #64748b;">Vacía</p>
                 </div>
                 <div class="dashboard-metrics" id="pilaMetrics">Tope: 0 elementos</div>
+                <button class="btn" style="background: linear-gradient(135deg, #10b981, #059669); margin-top: 10px;"
+                    onclick="desapilarPila()">🧹 Limpiar Pila (Desapilar)</button>
             </div>
             <div class="dashboard-card">
                 <h3>⏱️ Cola (Queue)</h3>
@@ -989,6 +991,17 @@
             cargarDatos(); // Actualiza la visualización
         }
 
+        async function desapilarPila() {
+            const res = await apiLineal('pila', 'eliminar');
+            if (res.error) return mostrarMsg('❌ ' + res.error, 'error');
+
+            const valor_removido = res.resultado;
+            if (!valor_removido) return mostrarMsg('⚠️ La pila está vacía', 'error');
+
+            mostrarMsg(`🧹 Elemento "${valor_removido}" desapilado`, 'success');
+            cargarDatos();
+        }
+
         // === FUNCIÓN PARA LIMPIAR ===
         async function limpiar() {
             const esLineal = estructuraActual === 'lineales';
@@ -1128,7 +1141,7 @@
                 [...data.pila].reverse().forEach((item) => {
 
                     const valor = typeof item === 'object' ? (item.dato || item.label || item.valor || JSON.stringify(item)) : String(item);
-                    html += `<div class="dashboard-item">▲ ${valor}</div>`;
+                    html += `<div class="dashboard-item" style="background: #c084fc; color: white;">▲ ${valor}</div>`;
                 });
                 pilaViz.innerHTML = html;
                 pilaMet.textContent = `Tope: ${data.pila.length} elementos`;
